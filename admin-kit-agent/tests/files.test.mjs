@@ -300,3 +300,27 @@ test('version check includes both QA manifests when present, preserving small pa
   })
   assert.equal(checkVersions(plugin).problems.filter((message) => message.startsWith('qa/')).length, 3)
 })
+
+test('marketplace snapshot excludes installed QA dependencies and local reports', () => {
+  const dir = fresh()
+  const src = makeMiniPlugin(join(dir, 'plugin'))
+  write(join(src, '.claude-plugin/marketplace.json'), '{}')
+  write(join(src, 'qa/node_modules/demo/index.js'), 'local')
+  write(join(src, 'qa/results/index.json'), '{}')
+  write(join(src, 'qa/tests/example.mjs'), 'test')
+  const target = join(dir, 'Clean copy')
+  const result = node([join(src, 'scripts/prepare-marketplace.mjs'), target])
+  assert.equal(result.status, 0, result.stderr)
+  assert.deepEqual(collectFiles(target), packageFiles(src).files)
+  assert.deepEqual(collectFiles(join(target, 'qa')), ['tests/example.mjs'])
+})
+
+test('marketplace preparation refuses to replace an existing path or nest in its source', () => {
+  const dir = fresh()
+  const src = makeMiniPlugin(join(dir, 'plugin'))
+  write(join(src, '.claude-plugin/marketplace.json'), '{}')
+  const script = join(src, 'scripts/prepare-marketplace.mjs')
+  assert.equal(node([script, dir]).status, 1)
+  assert.equal(node([script, join(src, 'copy')]).status, 1)
+  assert.equal(readJson(join(src, '.claude-plugin/plugin.json')).version, '1.2.3')
+})

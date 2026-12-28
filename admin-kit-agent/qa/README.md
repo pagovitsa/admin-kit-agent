@@ -14,6 +14,7 @@ It contains two things:
    - `routes.spec.mjs`: all 57 routes × {375, 1280} × {light, dark} = 228 loads.
    - `regression.spec.mjs`: tests named by the finding ids of the 0.2.0 audit
      (Κ1, Σ1, Σ2, Σ7, Σ8, Μ4, Μ5, Μ8).
+   - `engines.spec.mjs` runs 58 tests per additional browser. Firefox uses the desktop viewport and WebKit uses mobile. Both check session hydration at both widths and both invoice editors.
    - `functional/`: the functional flows of the audit (kanban, calendar, tables,
      chats and email, invoices, authentication, file manager, dashboards, shell).
 
@@ -24,7 +25,7 @@ Use Node 24.12.0 for the browser runner. The application can run separately on N
 ```bash
 cd qa
 npm ci
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 ```
 
 ## Run
@@ -41,7 +42,7 @@ BASE_URL=http://localhost:3340 node scripts/run.mjs
 
 # one or more suites
 node scripts/run.mjs --only checker
-PROJECT_DIR=/path/to/project node scripts/run.mjs --only routes,regression
+PROJECT_DIR=/path/to/project node scripts/run.mjs --only routes,regression,engines
 
 # Playwright directly (single test, debugging); PROJECT_DIR makes Playwright start the server
 PROJECT_DIR=/path/to/project npx playwright test regression -g "Κ1"
@@ -139,17 +140,16 @@ All three are devDependencies of this folder only, pinned to exact versions.
 
 | Package | Version | License | Why |
 |---|---|---|---|
-| `@playwright/test` | 1.66.1 | Apache-2.0 | Drives Chromium; test runner for `tests/e2e`. |
+| `@playwright/test` | 1.66.1 | Apache-2.0 | Drives Chromium, WebKit and Firefox. test runner for `tests/e2e`. |
 | `axe-core` | 4.14.1 | MPL-2.0 | Accessibility rules (the version the 0.2.0 audit used). |
 | `pdfjs-dist` | 5.4.530 | Apache-2.0 | Reads the text of the generated invoice PDFs. The newest 5.x release that still runs on Node 20.19 (later ones need Node 22.13). |
 
-Chromium is downloaded by `npx playwright install chromium` into Playwright's
+The three browsers are downloaded by `npx playwright install chromium firefox webkit` into Playwright's
 cache, outside this repository.
 
 ## Limits
 
-- Chromium only. Safari and Firefox, screen readers and real phones are not
-  covered.
+- Chromium runs the full matrix, functional and regression suites. WebKit and Firefox run the additional engines suite. This does not test physical phones, screen readers or the Safari application.
 - Headless Chromium does not request the site icon by itself, so Μ8 asks for
   the declared icons (or `/favicon.ico`) directly.
 - The functional flows use the kit's sample data ("Ilse Varga", "Imani

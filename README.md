@@ -1,12 +1,14 @@
 <div align="center">
 
-**b c o d e r s**
+<img src="admin-kit-agent/.claude-plugin/icon.png" width="80" alt="Admin Kit">
+
+**bcoders**
 
 # Admin Kit Agent
 
 Build a Next.js admin interface with a working dashboard, reusable components and a Claude Code plugin that understands the project.
 
-[![Version](https://img.shields.io/badge/version-0.3.2-5145CD)](admin-kit-agent/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.3.3-5145CD)](admin-kit-agent/CHANGELOG.md)
 [![MIT](https://img.shields.io/badge/license-MIT-15803D)](LICENSE)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-151515)
 ![React 19](https://img.shields.io/badge/React-19-0369A1)
@@ -23,11 +25,11 @@ Build a Next.js admin interface with a working dashboard, reusable components an
 | [Application](admin-kit) | 54 pages including 7 dashboards, with light and dark themes |
 | [UI library](admin-kit/src/components/ui) | 44 component families built with React Aria and Tailwind CSS |
 | [Claude Code plugin](admin-kit-agent) | 8 skills, 2 agents, 3 hooks and a command to scaffold a new project |
-| [Browser QA](admin-kit-agent/qa) | Route, accessibility and interaction checks with Playwright |
+| [Browser QA](admin-kit-agent/qa) | Route, accessibility and interaction checks with Playwright in Chromium, Firefox and WebKit |
 
 ## Quick start
 
-Use Node.js 20.19 or later and npm. Run these commands from a directory where you want to keep the repository and your new app side by side.
+Use Node.js 24 (also tested on 20.19) and npm. Run these commands from a directory where you want to keep the repository and your new app side by side.
 
 ```sh
 git clone https://github.com/pagovitsa/admin-kit-agent.git
@@ -66,11 +68,18 @@ claude --plugin-dir "$PWD/admin-kit-agent"
 
 Use `/admin-kit:init ../another-admin` to create a fresh app. Ask `admin-kit-builder` to extend a page or `accessibility-tester` to review an interaction.
 
+For a persistent installation, create a clean marketplace outside this checkout. Keep the directory after installation. Even if you have run browser QA, its dependencies and reports stay out of the Claude Code cache.
+
+```sh
+node admin-kit-agent/scripts/prepare-marketplace.mjs ../admin-kit-marketplace-0.3.3
+claude plugin install admin-kit --marketplace "$PWD/../admin-kit-marketplace-0.3.3"
+```
+
 For Codex, open the generated app and start with `AGENTS.md`. The app includes local skills. Run the checks below directly when working outside Claude Code.
 
 ## Verify your changes
 
-Run `npm run check` inside the generated app for TypeScript, lint, formatting, unit tests and a production build. The build downloads Inter from Google Fonts.
+Run `npm run check` inside the generated app for TypeScript, ESLint 10, Oxlint, formatting, unit tests and a production build. The build downloads Inter from Google Fonts.
 
 To verify the plugin against the source app, start at the repository root.
 

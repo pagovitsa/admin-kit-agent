@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
   <!-- Admin Kit mark, the same shapes as LogoMark in src/components/shell/logo.tsx.
-       A favicon cannot read CSS variables: #5750f1 is --brand-500 and #ffffff is --on-brand in src/app/globals.css.
+       A favicon cannot read CSS variables: #5750f1 is brand-500 and #ffffff is on-brand in src/app/globals.css.
        After changing either token, update this file and regenerate favicon.ico from it. -->
   <rect width="32" height="32" rx="9" fill="#5750f1" />
   <rect x="8.5" y="8.5" width="6" height="15" rx="2" fill="#ffffff" />

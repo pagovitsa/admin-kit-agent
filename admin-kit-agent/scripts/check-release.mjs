@@ -97,10 +97,12 @@ try {
   }
   const qaNode = nodes[1]
   run('QA ci', qa, qaNode, 'npm', ['ci', '--no-fund', '--no-audit', '--prefer-offline'])
-  run('Chromium', qa, qaNode, qaNode, [
+  run('Playwright browsers', qa, qaNode, qaNode, [
     'node_modules/playwright/cli.js',
     'install',
     'chromium',
+    'firefox',
+    'webkit',
     '--only-shell',
   ])
   for (const [index, node] of nodes.entries()) {

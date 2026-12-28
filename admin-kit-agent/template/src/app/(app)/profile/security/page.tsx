@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import { formatDateTime, formatTimeZoneName } from '@/lib/format'
 import { getSecurityOverview } from '@/services/profile'
 
 import { SectionHeading } from '../section-heading'
@@ -13,13 +14,19 @@ export const metadata: Metadata = {
 export default async function SecurityPage() {
   const overview = await getSecurityOverview()
 
+  // Different Intl implementations can join date and time with a comma or "at".
+  // Use the server's text for the entire lifetime of this session snapshot.
+  const sessions = overview.sessions.map((session) => ({
+    ...session,
+    lastActiveLabel: `${formatDateTime(session.lastActiveAt)} ${formatTimeZoneName(session.lastActiveAt)}`,
+  }))
   return (
     <>
       <SectionHeading
         title="Security"
         description="Keep your account safe and see where you are signed in."
       />
-      <SecuritySettings overview={overview} />
+      <SecuritySettings overview={{ ...overview, sessions }} />
     </>
   )
 }

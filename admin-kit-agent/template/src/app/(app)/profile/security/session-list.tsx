@@ -7,10 +7,11 @@ import { toast } from 'sonner'
 import { Badge, BadgeDot } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AlertDialog, DialogTrigger } from '@/components/ui/dialog'
-import { formatDateTime, formatTimeZoneName } from '@/lib/format'
 import { signOutSession, type Session, type SessionDevice } from '@/services/profile'
 
 import { SettingRow } from '../setting-row'
+
+export type DisplaySession = Session & { lastActiveLabel: string }
 
 const deviceIcons: Record<SessionDevice, LucideIcon> = {
   desktop: Monitor,
@@ -22,11 +23,10 @@ function SessionRow({
   session,
   onSignOut,
 }: {
-  session: Session
+  session: DisplaySession
   onSignOut: (session: Session) => Promise<void>
 }) {
   const Icon = deviceIcons[session.device]
-  const lastActive = `${formatDateTime(session.lastActiveAt)} ${formatTimeZoneName(session.lastActiveAt)}`
 
   return (
     <li>
@@ -36,7 +36,7 @@ function SessionRow({
         description={
           <>
             {session.location} · Last active{' '}
-            <time dateTime={session.lastActiveAt}>{lastActive}</time>
+            <time dateTime={session.lastActiveAt}>{session.lastActiveLabel}</time>
           </>
         }
       >
@@ -66,7 +66,7 @@ function SessionRow({
 }
 
 /** Devices signed in to the account. Signing one out asks for confirmation first. */
-export function SessionList({ initialSessions }: { initialSessions: Session[] }) {
+export function SessionList({ initialSessions }: { initialSessions: DisplaySession[] }) {
   const [sessions, setSessions] = useState(initialSessions)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const hasOthers = sessions.some((session) => !session.isCurrent)

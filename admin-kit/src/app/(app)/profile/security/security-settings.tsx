@@ -10,7 +10,7 @@ import { setTwoFactor, type SecurityOverview } from '@/services/profile'
 
 import { SettingRow } from '../setting-row'
 import { ChangePasswordDialog } from './change-password-dialog'
-import { SessionList } from './session-list'
+import { SessionList, type DisplaySession } from './session-list'
 
 function TwoFactorRow({ initialEnabled }: { initialEnabled: boolean }) {
   const [enabled, setEnabled] = useState(initialEnabled)
@@ -53,7 +53,11 @@ function TwoFactorRow({ initialEnabled }: { initialEnabled: boolean }) {
 }
 
 /** Password, two-step sign-in and active sessions. */
-export function SecuritySettings({ overview }: { overview: SecurityOverview }) {
+export function SecuritySettings({
+  overview,
+}: {
+  overview: Omit<SecurityOverview, 'sessions'> & { sessions: DisplaySession[] }
+}) {
   return (
     <>
       <div className="-mt-4 divide-y divide-line-subtle">

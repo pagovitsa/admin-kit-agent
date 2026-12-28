@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // PostToolUse (Edit|Write): format the edited file with the project's Prettier and lint it with the
-// project's ESLint. Every failure goes back to the agent in one message (exit 2) so it fixes the cause.
+// project's ESLint and, when configured, Oxlint. Every failure goes back to the agent in one message (exit 2) so it fixes the cause.
 //
 // Covered file types (anything else is left alone):
 //   Prettier: .ts .tsx .mts .cts .js .jsx .mjs .cjs .css .json .md
@@ -53,6 +53,7 @@ if (!dependenciesInstalled(root)) {
   const failures = []
   const steps = [
     format && ['Prettier', 'prettier', ['--write', '--log-level', 'warn', file]],
+    lint && existsSync(resolve(root, '.oxlintrc.json')) && ['Oxlint', 'oxlint', [file]],
     lint && ['ESLint', 'eslint', ['--fix', '--quiet', file]],
   ].filter(Boolean)
   for (const [tool, name, args] of steps) {

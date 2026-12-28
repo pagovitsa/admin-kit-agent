@@ -2,12 +2,8 @@
 // React Compiler opt-out for this whole file, on purpose. TanStack Table keeps one mutable table
 // instance: `table`, `row`, `header` and `column` keep their identity between renders while what
 // their methods return (`getIsSorted()`, `getIsSelected()`, `getRowModel()`…) changes. A compiler
-// that caches by identity would show a stale sort arrow or checkbox. The compiler already skips
-// `DataTable` by itself because it calls `useReactTable` (lint reports that once, as the warning
-// `react-hooks/incompatible-library`; it is expected and is not silenced). It would not skip the
-// helpers below that receive those objects as props, so the directive covers them as well.
-// Nothing is lost: this project does not run the compiler, and with it the table re-renders the
-// same way it does today, once per state change, with row models memoized inside TanStack Table.
+// that caches by identity would show a stale sort arrow or checkbox. The directive covers both
+// the component and the helpers receiving mutable TanStack objects.
 'use no memo'
 
 import {
@@ -246,6 +242,7 @@ export function DataTable<TData, TValue = unknown>({
   const selectedState = rowSelection ?? internalSelection
   const selectable = selection === 'multiple'
 
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack v8 requires the file-level compiler opt-out above.
   const table = useReactTable({
     data,
     columns,

@@ -1,7 +1,7 @@
 {
   "name": "admin-kit",
   "license": "MIT",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Front-end agent that scaffolds and extends the Admin Kit: a Next.js 16 + React 19 + Tailwind v4 + React Aria admin dashboard with its own design system, 44 UI component families and 54 pages.",
   "author": {
     "name": "bcoders"

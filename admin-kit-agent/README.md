@@ -1,4 +1,4 @@
-# Admin Kit Agent 0.3.2 · bcoders
+# Admin Kit Agent 0.3.3 · bcoders
 
 Εργαλείο ανοιχτού κώδικα της bcoders για δημιουργία και επέκταση εφαρμογών Next.js 16, React 19, React Aria και Tailwind CSS 4. Το template περιέχει 54 σελίδες, 7 από αυτές dashboards, και 3 ανακατευθύνσεις. Το plugin έχει 8 skills, 2 agents, μία εντολή αρχικοποίησης και 3 hooks.
 
@@ -6,7 +6,7 @@
 
 ## Δημιουργία εφαρμογής
 
-Από τον γονικό φάκελο του αποσυμπιεσμένου plugin, με Node 20.19 ή νεότερο και npm στο PATH, εκτελέστε
+Από τον γονικό φάκελο του αποσυμπιεσμένου plugin, με Node 24 (επίσης 20.19.x ή 22.13+ στη σειρά 22) και npm στο PATH, εκτελέστε
 
 ```sh
 node admin-kit-agent/scripts/scaffold.mjs "my admin"
@@ -18,15 +18,16 @@ npm run dev
 
 Χωρίς όρισμα ο προορισμός είναι ./admin-kit. Ο προορισμός πρέπει να είναι νέος ή κενός, έξω από άλλο kit. Το scaffold δεν αναβαθμίζει υπάρχοντα projects. Οι εγκαταστάσεις χρειάζονται πρόσβαση στο npm. Το build χρησιμοποιεί next/font/google για την Inter.
 
-Το npm run check εκτελεί typecheck, lint, έλεγχο μορφοποίησης, Vitest και production build. Ο ESLint 9 παραμένει προσωρινά λόγω ασύμβατων peer ranges των plugins του eslint-config-next με ESLint 10. Η προειδοποίηση του React Compiler για useReactTable παραμένει ορατή. Στο συγκεκριμένο αρχείο αποφεύγεται η απομνημόνευση μεταβαλλόμενων αντικειμένων του TanStack Table.
+Το npm run check εκτελεί typecheck, lint, έλεγχο μορφοποίησης, Vitest και production build. Το ESLint 10 ελέγχει Next.js, React Hooks και TypeScript. Το Oxlint ελέγχει JSX, προσβασιμότητα και imports. Ο πίνακας χρησιμοποιεί το use no memo για τα μεταβαλλόμενα αντικείμενα του TanStack Table v8. Η εξαίρεση του lint ισχύει μόνο στην κλήση useReactTable.
 
 ## Claude Code και Codex
 
-Για μία συνεδρία ή εγκατάσταση από τοπικό marketplace χρησιμοποιήστε αντίστοιχα
+Για μία συνεδρία χρησιμοποιήστε την πρώτη εντολή. Για μόνιμη εγκατάσταση τρέξτε τις δύο επόμενες από τη ρίζα του repo. Κρατήστε τον φάκελο του marketplace. Η προετοιμασία αποκλείει τις εγκατεστημένες εξαρτήσεις και τις αναφορές QA. Η απευθείας εγκατάσταση από φάκελο όπου έχει τρέξει το QA αντιγράφει και αυτές τις εξαρτήσεις.
 
 ```sh
 claude --plugin-dir /path/to/admin-kit-agent
-claude plugin install admin-kit --marketplace /path/to/admin-kit-agent
+node admin-kit-agent/scripts/prepare-marketplace.mjs ../admin-kit-marketplace-0.3.3
+claude plugin install admin-kit --marketplace "$PWD/../admin-kit-marketplace-0.3.3"
 ```
 
 Στο Claude Code η εντολή είναι `/admin-kit:init my-admin`. Το `admin-kit-builder` επεκτείνει το kit και το `accessibility-tester` κάνει review. Το `mcp.example.json` είναι προαιρετικό και δεν ενεργοποιείται αυτόματα.
@@ -35,10 +36,10 @@ claude plugin install admin-kit --marketplace /path/to/admin-kit-agent
 
 - Το marker είναι adminKit.version στο package.json. Ελέγξτε το με node scripts/kit-info.mjs <folder> μέσα από το plugin.
 - Το PreToolUse καλύπτει Read, Edit και Write για τα δηλωμένα αρχεία .env. Δεν απομονώνει μυστικά από το shell, άλλα εργαλεία ή το Codex. Μη διατηρείτε μυστικά στο template ή σε αρχεία διανομής.
-- Το PostToolUse σε Edit/Write χρησιμοποιεί τους τοπικούς Prettier για ts, tsx, mts, cts, js, jsx, mjs, cjs, css, json και md και ESLint για τον κώδικα JS/TS. Το Stop ελέγχει TypeScript στα αναγνωρισμένα projects της συνεδρίας και το τρέχον kit. Τα χρονικά όρια περιλαμβάνουν όλα τα εργαλεία κάθε hook.
+- Το PostToolUse σε Edit/Write χρησιμοποιεί τους τοπικούς Prettier για ts, tsx, mts, cts, js, jsx, mjs, cjs, css, json και md και ESLint και Oxlint για τον κώδικα JS/TS. Το Stop ελέγχει TypeScript στα αναγνωρισμένα projects της συνεδρίας και το τρέχον kit. Τα χρονικά όρια περιλαμβάνουν όλα τα εργαλεία κάθε hook.
 - Για τη γλώσσα, το νόμισμα, τις δεκαδικές συμβάσεις και τη ζώνη ώρας χρησιμοποιήστε src/config/locale.ts. Αμφίσημη εισαγωγή ποσού απαιτεί διόρθωση. Στο src/config/navigation.ts δηλώστε κάθε νέα σελίδα στο navigation ή αιτιολογήστε την εξαίρεσή της στο unlistedRoutes.
 
-## Έλεγχοι τιμολογίων και κάλυψης στην 0.3.2
+## Έλεγχοι τιμολογίων και κάλυψης στην 0.3.3
 
 Στα ποσά, τις ποσότητες και τα ποσοστά του τιμολογίου γράψτε ρητά 0 για μηδενική τιμή. Κενά πεδία, σκέτα σύμβολα ή κωδικοί νομίσματος και αόρατα σημάδια ανάμεσα σε ψηφία απαιτούν διόρθωση.
 

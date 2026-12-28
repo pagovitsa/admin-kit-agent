@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.3 — 2026-12-28
+
+- Render the last-active label for profile sessions on the server. WebKit now receives the same initial text as the HTML even when its date formatter uses “at” instead of a comma.
+- Prepare a clean local marketplace with `scripts/prepare-marketplace.mjs`. Its file list excludes QA dependencies, reports and local settings. Keep the new directory while the marketplace is installed.
+- Add a 1024 px plugin icon derived from the Admin Kit mark and fix an invalid XML comment in the app icon.
+- Add Firefox and WebKit to the default release checks. Each engine visits all 57 routes, tests invoice edits and signs out a demo session at mobile and desktop widths.
+- Upgrade to ESLint 10 with Next.js, React Hooks and TypeScript rules. Oxlint handles JSX, accessibility and import rules. Test both tools on deliberately invalid TSX. Keep the compiler opt-out for TanStack Table v8 and scope the lint exception to its mutable hook.
+- Use Node 20.19.x, 22.13+ within Node 22, or 24+. Existing apps need the updated package files, lint configs, tests and profile components together. Run `npm ci` and `npm run check` after merging. No automatic migration.
+
 ## 0.3.2 — 2026-12-28
 
 - Require an explicit number in invoice fields. Clearing a value or pasting only a currency symbol or code blocks the preview until corrected.

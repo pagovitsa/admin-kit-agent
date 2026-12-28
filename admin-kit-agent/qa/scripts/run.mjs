@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Runs the QA suites and writes machine-readable results.
 //
-//   node scripts/run.mjs [--only checker,routes,regression,functional]
+//   node scripts/run.mjs [--only checker,routes,regression,functional,engines]
 //
 // Environment (see README.md): BASE_URL, PROJECT_DIR, PORT, SERVER_NODE,
 // RESULTS_DIR, QA_WORKERS, QA_MOBILE_LOCALE, QA_MOBILE_TZ, QA_DESKTOP_LOCALE,
@@ -22,6 +22,7 @@ const SUITES = {
   checker: { kind: 'node', files: ['tests/checker/check-ui.test.mjs'], needsApp: false },
   routes: { kind: 'playwright', target: 'tests/e2e/routes.spec.mjs', needsApp: true },
   regression: { kind: 'playwright', target: 'tests/e2e/regression.spec.mjs', needsApp: true },
+  engines: { kind: 'playwright', target: 'tests/e2e/engines.spec.mjs', needsApp: true },
   functional: { kind: 'playwright', target: 'tests/e2e/functional', needsApp: true },
 };
 
@@ -155,6 +156,7 @@ function runPlaywrightSuite(name, suite) {
         // Playwright: expected = passed as written, unexpected = failed, flaky = passed on retry.
         const status = t.status === 'expected' && last?.status === 'passed' ? 'passed' : t.status === 'skipped' ? 'skipped' : t.status === 'flaky' ? 'flaky' : 'failed';
         out.tests.push({
+          project: t.projectName,
           title: spec.title,
           file: spec.file,
           status,
@@ -173,6 +175,13 @@ function runPlaywrightSuite(name, suite) {
   }
   out.ran = out.total > 0;
   out.playwrightErrors = (report.errors ?? []).map((e) => strip(e.message).slice(0, 500));
+  if (name === 'engines') {
+    for (const engine of ['webkit', 'firefox']) {
+      const expected = ROUTES.length + 1; // second viewport on profile/security
+      const count = out.tests.filter((t) => t.project === engine).length;
+      if (count !== expected) out.playwrightErrors.push(`${engine}: expected ${expected} tests, got ${count}`);
+    }
+  }
   return out;
 }
 

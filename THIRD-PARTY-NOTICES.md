@@ -2,7 +2,7 @@
 
 The original bcoders code is available under the [MIT License](LICENSE).
 The following materials retain their own attribution and terms. The application
-and browser QA have separate lockfiles. The inventory describes version 0.3.2.
+and browser QA have separate lockfiles. The inventory describes version 0.3.3.
 
 ## Skills and agents taken from other projects
 
@@ -23,32 +23,29 @@ upstream project ships a licence text, keep it with any redistribution of that p
 
 ## npm dependencies of the generated project
 
-Lockfile inventory, including optional platform builds (596 entries).
+Lockfile inventory, including optional platform builds (430 entries).
 
 | Licence                                  | Entries |
 | ---------------------------------------- | ------: |
-| MIT                                      |     477 |
-| Apache-2.0                               |      43 |
-| ISC                                      |      29 |
-| MPL-2.0                                  |      13 |
+| MIT                                      |     322 |
+| Apache-2.0                               |      40 |
+| ISC                                      |      26 |
+| MPL-2.0                                  |      12 |
 | LGPL-3.0-or-later                        |      10 |
-| BSD-2-Clause                             |       8 |
+| BSD-2-Clause                             |       6 |
 | Apache-2.0 AND LGPL-3.0-or-later         |       3 |
 | BlueOak-1.0.0                            |       3 |
 | BSD-3-Clause                             |       3 |
 | 0BSD                                     |       2 |
 | Apache-2.0 AND LGPL-3.0-or-later AND MIT |       1 |
-| Python-2.0                               |       1 |
 | CC-BY-4.0                                |       1 |
-| CC0-1.0                                  |       1 |
 | MIT AND ISC AND BSD-3-Clause             |       1 |
 
 Notes:
 
 - The LGPL entries are the prebuilt `libvips` binaries used by `sharp` (Next.js image optimisation).
   They are installed from npm on the developer's or server's machine; this package does not contain them.
-- The MPL-2.0 entries include `axe-core` and `lightningcss`. `axe-core` is not a direct dependency of
-  the kit: it arrives transitively and may disappear in a later lockfile.
+- The MPL-2.0 entries include `lightningcss`. The QA project installs `axe-core` separately.
 - The package itself ships no `node_modules`. Each project installs its dependencies from the registry.
 - The full per-package list is produced by the full QA command as `licenses.json` in the QA results.
 

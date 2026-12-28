@@ -8,6 +8,14 @@ const serve = PROJECT_DIR && !process.env.BASE_URL;
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  projects: [
+    { name: 'chromium', testIgnore: '**/engines.spec.mjs', use: { browserName: 'chromium' } },
+    ...['firefox', 'webkit'].map((browserName) => ({
+      name: browserName,
+      testMatch: '**/engines.spec.mjs',
+      use: { browserName },
+    })),
+  ],
   fullyParallel: true,
   forbidOnly: true,
   retries: 0,
@@ -18,7 +26,6 @@ export default defineConfig({
   outputDir: process.env.QA_ARTIFACTS_DIR || 'test-artifacts',
   use: {
     baseURL: BASE_URL,
-    browserName: 'chromium',
     trace: 'off',
     screenshot: 'off',
     actionTimeout: 10_000,
