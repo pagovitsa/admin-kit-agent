@@ -1,0 +1,23 @@
+{
+  "name": "admin-kit-agent-qa",
+  "version": "0.3.2",
+  "private": true,
+  "description": "Browser QA for Admin Kit Agent: tests of the check_ui skill script and a Playwright suite for projects scaffolded from the template. Development tool; not part of the plugin's runtime or of the kit's dependencies.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "install:browser": "playwright install chromium",
+    "test": "node scripts/run.mjs",
+    "test:checker": "node scripts/run.mjs --only checker",
+    "test:routes": "node scripts/run.mjs --only routes",
+    "test:regression": "node scripts/run.mjs --only regression",
+    "test:functional": "node scripts/run.mjs --only functional"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "axe-core": "4.14.1",
+    "pdfjs-dist": "5.4.530"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "admin-kit-local",
+  "owner": {
+    "name": "bcoders"
+  },
+  "plugins": [
+    {
+      "name": "admin-kit",
+      "source": "./",
+      "description": "Front-end agent that scaffolds and extends the Admin Kit."
+    }
+  ],
+  "description": "Local marketplace for the Admin Kit front-end agent."
+}

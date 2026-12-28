@@ -1,0 +1,4 @@
+#!/usr/bin/env node
+// Bare command for Claude Code's Bash tool (a plugin's bin/ folder is on its PATH).
+// Same as: node <plugin>/scripts/scaffold.mjs <target-folder>
+import '../scripts/scaffold.mjs'

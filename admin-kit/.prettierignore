@@ -1,0 +1,7 @@
+# Agent skills are copies of the plugin sources; they keep their own formatting.
+.claude
+.agents
+.next
+node_modules
+package-lock.json
+next-env.d.ts

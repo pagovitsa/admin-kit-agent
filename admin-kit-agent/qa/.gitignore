@@ -1,0 +1,4 @@
+node_modules/
+results/
+test-artifacts/
+.ui-check/

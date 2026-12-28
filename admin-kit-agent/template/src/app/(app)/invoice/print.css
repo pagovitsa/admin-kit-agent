@@ -1,0 +1,64 @@
+/*
+ * Printing an invoice page prints the preview only. Everything that is not the preview, one of its
+ * ancestors or one of its descendants is removed; the ancestors lose their frame so the sheet
+ * starts at the top-left of the paper. Scoped with :has() so other pages print as usual.
+ */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  html:has([data-invoice-preview]),
+  html:has([data-invoice-preview]) body {
+    height: auto !important;
+    overflow: visible !important;
+    background: none !important;
+  }
+
+  body:has([data-invoice-preview])
+    *:not(:has([data-invoice-preview])):not([data-invoice-preview]):not([data-invoice-preview] *) {
+    display: none !important;
+  }
+
+  body:has([data-invoice-preview]) *:has([data-invoice-preview]) {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  [data-invoice-preview] {
+    position: static !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+  }
+
+  /* Paper is white: the dark theme's light text would not be readable on it. */
+  html.dark [data-invoice-preview],
+  html.dark [data-invoice-preview] * {
+    border-color: gray !important;
+    background-color: transparent !important;
+    color: black !important;
+  }
+}
+
+/* Keep the screen preview and browser printing in sync before React Aria commits.
+   The editing marker disappears on blur, Enter, Escape, reset or removal. */
+[data-invoice-editor]:has([data-number-edit='pending'])
+  [data-invoice-preview]:not([data-invoice-blocked]) {
+  > :not([data-invoice-edit-notice]) {
+    display: none !important;
+  }
+  > [data-invoice-edit-notice] {
+    display: block !important;
+  }
+}
