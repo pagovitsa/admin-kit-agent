@@ -1,6 +1,6 @@
 {
   "name": "admin-kit-agent-qa",
-  "version": "0.6.0-rc.1",
+  "version": "0.6.0-rc.2",
   "private": true,
   "description": "Browser QA for Admin Kit Agent: tests of the check_ui skill script and a Playwright suite for projects scaffolded from the template. Development tool; not part of the plugin's runtime or of the kit's dependencies.",
   "type": "module",

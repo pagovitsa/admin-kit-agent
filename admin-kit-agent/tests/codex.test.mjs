@@ -118,3 +118,75 @@ test('Codex hook handles multi-file patches, moves and stop checks only inside a
   assert.equal(hook('Stop', '').status, 2)
   assert.equal(hook('Stop', '', temp).status, 0)
 })
+
+test('Codex filters shell commands before execution and keeps linting scoped to patches', (t) => {
+  const { PreToolUse, PostToolUse } = readJson(join(pkgRoot, 'hooks/codex.json')).hooks
+  const before = new RegExp(PreToolUse[0].matcher)
+  assert.ok(before.test('Bash') && before.test('apply_patch'))
+  assert.equal(before.test('mcp__test__Bash'), false)
+  assert.equal(new RegExp(PostToolUse[0].matcher).test('Bash'), false)
+
+  const temp = makeWork('admin-codex-shell')
+  t.after(() => rmSync(temp, { recursive: true, force: true }))
+  const kit = join(temp, 'kit')
+  const cwd = join(kit, 'src')
+  mkdirSync(cwd, { recursive: true })
+  writeFileSync(join(kit, 'package.json'), JSON.stringify({ adminKit: { version: '0.6.0' } }))
+  const shell = (command, extra = {}) =>
+    node([join(pkgRoot, 'hooks/codex.mjs')], {
+      input: JSON.stringify({
+        hook_event_name: 'PreToolUse',
+        tool_name: 'Bash',
+        tool_input: { command },
+        cwd,
+        ...extra,
+      }),
+    })
+
+  for (const command of [
+    'Get-Content -LiteralPath ".\\.ENV.local"',
+    "Set-Content -Path 'C:\\test project\\.env' -Value placeholder",
+    'Copy-Item .env.example -Destination .env.production',
+    'Move-Item "config/.envrc" config/settings',
+    'Remove-Item -Path .env*',
+    'type .env-backup',
+    'cat <../.env',
+    'printf placeholder>>.env.local',
+    'echo ok && cat ".env.example" | tee /tmp/.env.private',
+    'cat .env.example; rm -f .env.example.bak',
+    'git show HEAD:.env',
+    'node --env-file=.env.test app.js',
+    'node -e "require(\'node:fs\').readFileSync(\'.env\')"',
+    'cat .ENV.EXAMPLE',
+    'cat .env.example*',
+    'Get-Content "config/.env.example backup"',
+    'cat ".env.example,local"',
+    'cat ".en"v.local',
+    'cat .env.example".local"',
+    'cat .en\\\nv.local',
+  ]) {
+    const result = shell(command)
+    assert.equal(result.status, 2, command)
+    assert.equal(result.stdout, '')
+    assert.equal(
+      result.stderr.trim(),
+      'Admin Kit protects environment files. Use .env.example with placeholders.',
+    )
+  }
+  assert.equal(shell('cat .env', { stop_hook_active: true }).status, 2)
+  assert.equal(shell(undefined).status, 2)
+  assert.equal(shell('cat .env', { cwd: temp }).status, 0)
+  for (const command of [
+    'Get-Content -LiteralPath ".\\.env.example"',
+    'cat "dir with spaces/.env.example"',
+    'cat .env.example && echo placeholder > src/.env.example',
+    'git diff -- src/env.ts config/my.env',
+    'node -e "console.log(process.env.NODE_ENV)"',
+    "rg 'import.meta.env' src",
+    'npm run check',
+  ]) {
+    const result = shell(command)
+    assert.equal(result.status, 0, command)
+    assert.equal(result.stdout + result.stderr, '')
+  }
+})
