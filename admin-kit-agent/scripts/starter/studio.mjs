@@ -1,4 +1,4 @@
-import { renameComponent } from './rename.mjs'
+import { checkEdit, renameComponent } from './rename.mjs'
 import { execFileSync } from 'node:child_process'
 import {
   componentExports,
@@ -39,7 +39,7 @@ export function checkPreview(root, body, entry) {
       fix: 'Use export type for ' + symbol + ' in ' + entry.path + '.',
     })
 
-  for (const spec of moduleReferences(body)) {
+  for (const spec of moduleReferences(body, true)) {
     const other = sibling(spec)
     if (other)
       issues.push(...previewIssues(body, other).filter((x) => x.code !== 'PREVIEW_DEFAULT'))
@@ -54,6 +54,7 @@ export function checkPreview(root, body, entry) {
         '',
         '.tsx',
         '.ts',
+        '.d.ts',
         '.jsx',
         '.js',
         '.json',
@@ -306,6 +307,8 @@ export function studio(root) {
           prior.types.every((name) => updated.types.includes(name)),
         'Edit would remove a public export. Use admin rename OldName NewName instead.',
       )
+      if (existsSync(at('node_modules/typescript/package.json')))
+        checkEdit(root, file, source, next)
       replace(file, next)
       return
     }

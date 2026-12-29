@@ -1,6 +1,15 @@
 # Changelog
 
-## 0.5.0 · doctor.5 — 2026-12-29
+## 0.5.0 · doctor.6 — 2026-12-29
+
+### Project Doctor · doctor.6
+
+- Stop rename before a saved widget disappears when an import path uses a TypeScript assertion, parentheses or `satisfies`. Include the source location in the dry run.
+- Protect namespaces and additional declarations after generic types. With dependencies installed, edit compares public TypeScript symbols and checks syntax in memory before writing. The external Doctor still requires no installation.
+- Accept namespace-qualified props in generics. Catch type-only imports used as values, missing types, JSX elements exported in place of preview functions and missing members in destructured dynamic imports.
+- Check active imports of locale, messages, providers, shell and example modules. Identify missing stock assets by filename without changing custom artwork.
+- Share chart loading markup while preserving the curves. Test the reference application and plugin on Node 20 and 24, including a production widget check and the browser suites on Node 24.
+- Follow the marketplace migration steps in the README. Check both the plugin version and the Doctor build after an upgrade. Existing projects keep their local scripts.
 
 ### Project Doctor · doctor.5
 
@@ -12,7 +21,7 @@
 - Warn about imports of developer notes throughout application source, including configuration and shell modules.
 - Apply the theme to stock SVG and multi-size ICO icons during generation and theme changes. Preserve custom assets independently.
 
-**Upgrade guidance.** This checkout uses plugin version `0.5.0` and build `doctor.5`. Refresh the marketplace and the installed copy. Previously generated apps keep their scripts. Run the external Doctor on those apps, review the changes and migrate only the helpers you need. Preserve user components, assets and data.
+**Upgrade guidance.** Refresh the marketplace and the installed copy. Previously generated apps keep their scripts. Run the external Doctor on those apps, review the changes and migrate only the helpers you need. Preserve user components, assets and data.
 
 ### Project Doctor · doctor.4
 

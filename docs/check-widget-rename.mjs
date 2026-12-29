@@ -1,5 +1,5 @@
 // Reproduce the dynamic widget lookup in a NEW temporary focused project.
-// node Audit-Doctor4-rename.mjs <admin-kit-agent directory> [parent directory]
+// node docs/check-widget-rename.mjs <admin-kit-agent directory> [parent directory]
 // Uses npm's local cache. Pass --online to allow fetching locked dependencies.
 // Exit 0 means the CLI either blocked the operation before writes, or kept the widget.
 // Exit 1 means a regression was reproduced. Setup errors return 2.
@@ -41,7 +41,7 @@ function run() {
   const page = join(project, 'src/app/(app)/page.tsx')
   writeFileSync(page, `export default async function Overview(){
     const widgets:Record<string, React.ComponentType<{title:string,value:number}>> =
-      await import('@/components/admin/sales-card')
+      await import('@/components/admin/sales-card' as const)
     const layout = ['SalesCard']
     return <div><h1>Αρχική</h1>{layout.map(key=>{
       const Widget=widgets[key]

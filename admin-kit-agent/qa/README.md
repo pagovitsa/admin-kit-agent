@@ -176,14 +176,14 @@ ADMIN_BROWSERS=all ADMIN_TEST_SHOWCASE=1 node scripts/components.mjs /path/to/ap
 The runner starts a local dev server. It checks Chromium, Firefox and WebKit in light and dark themes at 390, 768 and 1440 px. Leave ADMIN_BROWSERS unset for Chromium only. Use ADMIN_TEST_SHOWCASE=1 on a clean generated fixture for additional interaction checks. Example controls should have unique accessible names. The report includes runtime errors, serious and critical axe findings, overflow and screenshot differences. Supply a separate clean baseline folder as a third path to compare PNGs, including added and removed states. Keep browser versions, device scale and fonts consistent.
 
 ### Require application examples
-Set `ADMIN_REQUIRE_CUSTOM=1` to require at least one custom example or `ADMIN_REQUIRED_PREVIEWS=order-count,order-count.empty` to require specific keys. A built-in showcase never satisfies either requirement. The report lists customExamples, libraryExamples, required and compared separately. In doctor.5 projects the initial sync also refuses missing CLI-generated examples before launching a server.
+Set `ADMIN_REQUIRE_CUSTOM=1` to require at least one custom example or `ADMIN_REQUIRED_PREVIEWS=order-count,order-count.empty` to require specific keys. A built-in showcase never satisfies either requirement. The report lists customExamples, libraryExamples, required and compared separately. In doctor.6 projects the initial sync also refuses missing CLI-generated examples before launching a server.
 
 ### Component run status
 
 Check the exit code and `run.json`. A successful run has status `passed`, ok true, and a total matching the length of `report.json`. Every row has the same runId as the status file. A new run resets the array before checking the registry or required previews. A preflight failure records status `failed` and an error, even with zero rows. Treat `running` as incomplete. Use a separate output directory for each concurrent job and keep the baseline separate.
 
 
-### Comparing component images in doctor.5
+### Comparing component images in doctor.6
 
 Capture a fresh baseline with this build. A comparison requires a successful run.json and a complete matching report.json. The runner checks the screenshot inventory and SHA-256 hashes before starting a browser. Unlisted files in a reused folder remain untouched and do not count as removed examples. Use a new folder for each concurrent job.
 

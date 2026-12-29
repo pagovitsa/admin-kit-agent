@@ -202,7 +202,7 @@ test('Doctor distinguishes stale previews, conflicts, orphan routes, active lock
   const { target, create, run } = setup(t)
   assert.equal(create(spec).status, 0)
   const inspect = JSON.parse(run('inspect').stdout)
-  assert.equal(inspect.build, 'doctor.5')
+  assert.equal(inspect.build, 'doctor.6')
   assert(inspect.capabilities.doctor && inspect.capabilities.lockedWrites)
   assert.equal(run('component', 'Library').status, 0)
   assert.equal(run('example', 'Library', 'showcase').status, 0)
@@ -684,6 +684,10 @@ test('Doctor locates missing referenced kit modules and permits replacements', (
   for (const path of [
     'src/config/admin.ts',
     'src/config/navigation.ts',
+    'src/config/messages.ts',
+    'src/config/locale.ts',
+    'src/app/providers.tsx',
+    'src/components/shell/app-shell.tsx',
     'src/services/records.ts',
     'src/lib/record-display.ts',
     'src/lib/search-text.ts',
@@ -854,5 +858,98 @@ test('previews verify sibling exports and type re-exports from a local props mod
   assert(JSON.parse(run('doctor').stdout).findings.some((x) => x.code === 'PREVIEW_TYPE_EXPORT'))
   writeFileSync(file, source + 'export type { SalesProps }')
   assert.equal(run('sync').status, 0)
+  assert.equal(run('doctor').status, 0)
+})
+
+test('edit protects generic declarations and namespaces before dependencies are installed', (t) => {
+  const { create, run, target } = setup(t)
+  assert.equal(create(spec).status, 0)
+  const file = join(target, 'src/components/admin/stock-card.tsx')
+  const patch = join(target, 'patch.json')
+  const source = [
+    'export function StockCard() { return null }',
+    'export const labels: Record<string, string> = {}, formatQty = (qty: number) => String(qty)',
+    'export namespace Formatter { export type Quantity = number }',
+  ].join('\n')
+  writeFileSync(file, source)
+  for (const [before, after] of [
+    [', formatQty =', '\nconst formatQty ='],
+    ['export namespace Formatter', 'namespace Formatter'],
+  ]) {
+    writeFileSync(patch, JSON.stringify({ before, after }))
+    const result = run('edit', 'StockCard', patch)
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, /public export/)
+    assert.equal(readFileSync(file, 'utf8'), source)
+  }
+})
+
+test('namespace generics work and invalid previews fail before the registry is published', (t) => {
+  const { create, run, target } = setup(t)
+  assert.equal(create(spec).status, 0)
+  assert.equal(run('component', 'StockCard', 'metric').status, 0)
+  const base = join(target, 'src/components/admin/stock-card')
+  const index = join(target, 'src/config/examples.ts')
+  const original = readFileSync(index, 'utf8')
+  writeFileSync(
+    base + '.tsx',
+    readFileSync(base + '.tsx', 'utf8') +
+      '\nexport interface StockProps {title:string; value:number}\n',
+  )
+  const valid =
+    "import * as Stock from './stock-card'\nconst opts: Partial<Stock.StockProps> = {}\nexport default function Preview(){return <Stock.StockCard title='Stock' value={4} {...opts}/>}"
+  const external = () => node([join(pkgRoot, 'scripts/doctor.mjs'), target])
+  for (const body of [
+    "import type { StockCard } from './stock-card'; export default function Preview(){return <StockCard />}",
+    "import type { Gone } from './stock-card'; export default function Preview(_x?:Gone){return null}",
+    "import { StockCard } from './stock-card'; export default <StockCard title='Stock' value={4}/>",
+    "import * as Stock from './stock-card';export default function Preview(){return <Stock.StockProps />}",
+    "export default async function Preview(){const { Ghost }=await import('./stock-card');return <Ghost/>}",
+    "export default async function Preview(){const { Ghost: Card }=await import('./stock-card');return <Card/>}",
+    "export default async function Preview(){const cards=await import('./stock-card');return <cards.Ghost/>}",
+  ]) {
+    writeFileSync(base + '.preview.tsx', body)
+    for (const check of [run('doctor'), external()]) {
+      assert.equal(check.status, 1, body)
+      assert(
+        JSON.parse(check.stdout).findings.some(
+          (x) => x.code.startsWith('PREVIEW_') && x.severity === 'error',
+        ),
+      )
+    }
+    assert.equal(run('sync').status, 1, body)
+    assert.equal(readFileSync(index, 'utf8'), original)
+  }
+  for (const body of [
+    valid,
+    "export default async function Preview(){const { StockCard: Card }=await import('./stock-card');return <Card title='Stock' value={4}/>}",
+  ]) {
+    writeFileSync(base + '.preview.tsx', body)
+    for (const check of [run('doctor'), external(), run('sync')])
+      assert.equal(check.status, 0, check.stderr + check.stdout)
+  }
+})
+
+test('both Doctors identify the exact missing stock asset and leave custom branding alone', (t) => {
+  const { create, run, target } = setup(t)
+  assert.equal(create(spec).status, 0)
+  const icon = join(target, 'src/app/icon.svg')
+  writeFileSync(icon, 'custom')
+  for (const name of ['berry.ico', 'ocean.ico', 'teal.ico', 'indigo.ico', 'indigo.svg']) {
+    const path = 'scripts/icons/' + name
+    const original = readFileSync(join(target, path))
+    rmSync(join(target, path))
+    for (const result of [run('doctor'), node([join(pkgRoot, 'scripts/doctor.mjs'), target])]) {
+      assert.equal(result.status, 1)
+      assert(
+        JSON.parse(result.stdout).findings.some(
+          (x) => x.code === 'MISSING_ICON' && x.path === path,
+        ),
+      )
+    }
+    writeFileSync(join(target, path), original)
+  }
+  assert.equal(run('theme', 'berry').status, 0)
+  assert.equal(readFileSync(icon, 'utf8'), 'custom')
   assert.equal(run('doctor').status, 0)
 })

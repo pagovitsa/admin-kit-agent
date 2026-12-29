@@ -50,6 +50,9 @@ test('renaming a component preserves a saved widget key and previews the binding
     for (const source of [
       "export async function load(){ const widgets = await import('./card'); return widgets }",
       "export const widgets = import('./card').then(module => module)",
+      "export const widgets = import('./card' as const)",
+      "export const widgets = import(('./card' satisfies string))",
+      "export const widgets = import((('./card' as string)!))",
       "export * as catalogue from './card'",
       "import * as cards from './card'; export {cards}",
       "import * as cards from './card'; export {cards as catalogue}",
@@ -84,4 +87,30 @@ test('renaming a component preserves a saved widget key and previews the binding
     log.mockRestore()
     rmSync(root, { recursive: true, force: true })
   }
-}, 40000)
+}, 60000)
+
+test('compiler checks exports and syntax in memory before a component edit', () => {
+  const { checkEdit } = createRequire(import.meta.url)('../scripts/rename.mjs')
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'admin-edit-')))
+  try {
+    const file = join(root, 'card.ts')
+    writeFileSync(
+      join(root, 'tsconfig.json'),
+      JSON.stringify({ compilerOptions: { types: [], noLib: true } }),
+    )
+    const before = [
+      'export const labels: Record<string, string> = {}, formatQty = (qty: number) => String(qty)',
+      'export namespace Formatter { export type Quantity = number }',
+      'export function StockCard(){return 57}',
+    ].join('\n')
+    writeFileSync(file, before)
+    const validate = (next: string) => checkEdit(root, file, before, next)
+    expect(() => validate(before.replace(', formatQty', '\nconst formatQty'))).toThrow('formatQty')
+    expect(() => validate(before.replace('export namespace', 'namespace'))).toThrow('Formatter')
+    expect(() => validate(before.replace('return 57', 'return ('))).toThrow('No changes written')
+    validate(before.replace('return 57', 'return 59'))
+    expect(readFileSync(file, 'utf8')).toBe(before)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

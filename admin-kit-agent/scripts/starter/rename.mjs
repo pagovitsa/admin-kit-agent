@@ -10,8 +10,24 @@ function namespaceRisks(ts, program, checker, symbol, root, from) {
   const risks = []
   const target = (s) => s && (s.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(s) : s)
   function exportsTarget(specifier) {
-    if (!specifier || !ts.isStringLiteralLike(specifier)) return false
-    const mod = checker.getSymbolAtLocation(specifier)
+    if (!specifier) return false
+    // Type assertions and parentheses do not change the path seen by the bundler.
+    const literal = ts.skipOuterExpressions(specifier)
+    if (!ts.isStringLiteralLike(literal)) return false
+    let mod = checker.getSymbolAtLocation(literal)
+    if (!mod && literal !== specifier) {
+      // Wrapped literals need not have a bound module symbol. Resolve them with
+      // the same path aliases and module resolution settings as the program.
+      const resolved = ts.resolveModuleName(
+        literal.text,
+        literal.getSourceFile().fileName,
+        program.getCompilerOptions(),
+        ts.sys,
+      ).resolvedModule
+      const source = resolved && program.getSourceFile(resolved.resolvedFileName)
+      if (source) mod = checker.getSymbolAtLocation(source)
+      if (!mod) return true
+    }
     const member = mod && checker.getExportsOfModule(mod).find((s) => s.name === from)
     return Boolean(member && target(member) === target(symbol))
   }
@@ -83,7 +99,9 @@ function namespaceRisks(ts, program, checker, symbol, root, from) {
   return risks
 }
 
-export function renameComponent(root, file, from, to, dryRun, replace) {
+// Only explicit local edit and rename commands load the installed compiler.
+// The external Doctor never imports a module from the project it inspects.
+function projectService(root) {
   const ts = createRequire(import.meta.url)('typescript')
   const config = ts.readConfigFile(join(root, 'tsconfig.json'), ts.sys.readFile)
   if (config.error) throw Error('Cannot read tsconfig.json')
@@ -114,7 +132,53 @@ export function renameComponent(root, file, from, to, dryRun, replace) {
       return snapshots.get(path)
     },
   }
-  const service = ts.createLanguageService(host)
+  return { ts, service: ts.createLanguageService(host), staged, snapshots }
+}
+
+export function checkEdit(root, file, source, next) {
+  const { ts, service, staged } = projectService(root)
+  function publicNames() {
+    const program = service.getProgram()
+    const unit = program.getSourceFile(file)
+    const checker = program.getTypeChecker()
+    const symbol = unit && checker.getSymbolAtLocation(unit)
+    const names = new Map()
+    if (!symbol) return names
+    for (const entry of checker.getExportsOfModule(symbol)) {
+      const target = entry.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(entry) : entry
+      let flags = 0
+      if (target.flags & ts.SymbolFlags.Value) flags |= 1
+      if (target.flags & ts.SymbolFlags.Type) flags |= 2
+      if (target.flags & ts.SymbolFlags.Namespace) flags |= 4
+      if (checker.getTypeOnlyAliasDeclaration(entry)) flags &= ~1
+      names.set(entry.name, flags)
+    }
+    return names
+  }
+  try {
+    const prior = publicNames()
+    staged.set(file, next)
+    const error = service.getSyntacticDiagnostics(file)[0]
+    if (error)
+      throw Error(
+        'No changes written. TS' +
+          error.code +
+          ' ' +
+          ts.flattenDiagnosticMessageText(error.messageText, ' '),
+      )
+    const updated = publicNames()
+    for (const [name, flags] of prior) {
+      if (!updated.has(name) || (updated.get(name) & flags) !== flags)
+        throw Error('Edit would remove a public export: ' + name)
+    }
+    if (readFileSync(file, 'utf8') !== source) throw Error('File changed during edit: ' + file)
+  } finally {
+    service.dispose()
+  }
+}
+
+export function renameComponent(root, file, from, to, dryRun, replace) {
+  const { ts, service, staged, snapshots } = projectService(root)
   try {
     const program = service.getProgram()
     const source = program.getSourceFile(file)

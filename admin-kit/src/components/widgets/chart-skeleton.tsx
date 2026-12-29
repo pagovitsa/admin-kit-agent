@@ -3,7 +3,9 @@ import { Skeleton } from '@/components/ui/skeleton'
 const GRID_LINES = [0, 1, 2, 3, 4] as const
 
 /** Placeholder with the 270px height of the dashboard area and bar charts: dashed grid and a faint area. */
-export function PlotSkeleton() {
+export function PlotSkeleton({
+  curve = 'M0 76 C 10 72, 22 64, 32 66 S 50 48, 60 50 S 78 34, 88 30 S 96 22, 100 18 L 100 100 L 0 100 Z',
+}: { curve?: string } = {}) {
   return (
     <div aria-hidden="true" className="relative h-[270px] w-full overflow-hidden">
       <div className="absolute inset-x-0 top-2 bottom-7 flex flex-col justify-between">
@@ -16,7 +18,7 @@ export function PlotSkeleton() {
         preserveAspectRatio="none"
         className="absolute inset-x-0 top-2 h-[calc(100%-2.25rem)] w-full animate-skeleton fill-skeleton"
       >
-        <path d="M0 76 C 10 72, 22 64, 32 66 S 50 48, 60 50 S 78 34, 88 30 S 96 22, 100 18 L 100 100 L 0 100 Z" />
+        <path d={curve} />
       </svg>
     </div>
   )

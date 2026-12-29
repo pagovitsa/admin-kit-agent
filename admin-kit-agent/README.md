@@ -4,6 +4,30 @@
 
 **Οι οθόνες σύνδεσης, εγγραφής, επαναφοράς και OTP είναι demo.** Δεν ταυτοποιούν χρήστες. Κάθε σελίδα είναι διαθέσιμη χωρίς συνεδρία. Τα δεδομένα, οι προσκλήσεις, τα μηνύματα και οι μεταφορτώσεις προσομοιώνουν ροές UI. Για πραγματική εφαρμογή χρειάζονται backend, αυθεντικοποίηση και έλεγχοι δικαιωμάτων στον server.
 
+## Αναβάθμιση σε doctor.6
+
+Η έκδοση των CLI παραμένει `0.5.0`. Επιβεβαιώστε το build από το νέο project. Κρατήστε τον παλιό φάκελο μέχρι να ολοκληρωθεί ο έλεγχος. Δημιουργήστε νέο snapshot από τη ρίζα του repo.
+
+```sh
+node admin-kit-agent/scripts/prepare-marketplace.mjs ../bcoders-0.5.0-doctor6 --both
+```
+
+Για αλλαγή πηγής, ελέγξτε πρώτα τις καταχωρίσεις με `codex plugin marketplace list` ή `claude plugin marketplace list`. Οι ακόλουθες εντολές αφορούν μόνο τοπικά marketplaces με μοναδικό plugin το Admin Kit. Αν μοιράζονται με άλλα plugins, κρατήστε την καταχώριση και ενημερώστε την αρχική πηγή. Εκτελέστε το τμήμα του δικού σας CLI. Σταματήστε σε κάθε σφάλμα.
+
+```sh
+# Codex
+codex plugin remove admin-kit@bcoders
+codex plugin marketplace remove bcoders
+codex plugin marketplace add "$PWD/../bcoders-0.5.0-doctor6"
+codex plugin add admin-kit@bcoders
+# Claude Code
+claude plugin uninstall admin-kit@admin-kit-local --keep-data
+claude plugin marketplace remove admin-kit-local
+claude plugin install admin-kit --marketplace "$PWD/../bcoders-0.5.0-doctor6/admin-kit-agent"
+```
+
+Ανοίξτε νέα συνεδρία σε άδειο φάκελο. Ζητήστε ένα μικρό focused admin με την εγκατεστημένη έκδοση. Στο νέο project τρέξτε `npm run --silent doctor`. Τα `build` και `doctorBuild` πρέπει να γράφουν `doctor.6`. Πριν από το `npm ci` αναμένεται προειδοποίηση `INSTALL`. Τα παλιά projects κρατούν τα τοπικά scripts τους.
+
 ## Από άδειο φάκελο σε admin
 
 Με Node 24, npm και το κατάλληλο CLI στο PATH, τρέξτε την πρώτη εντολή μία φορά από τη ρίζα του repo. Κρατήστε τον φάκελο που δημιουργεί. Εκτελέστε τις εντολές για το εργαλείο σας και ανοίξτε νέα συνεδρία σε άδειο φάκελο.
@@ -109,7 +133,7 @@ NODE20=/path/to/node20/bin/node NODE24=/path/to/node24/bin/node node scripts/che
 
 Ο κώδικας της bcoders διατίθεται με [MIT](LICENSE). Μπορείτε να τον χρησιμοποιήσετε, να τον τροποποιήσετε και να τον διανείμετε, και σε εμπορικά έργα, διατηρώντας τη δήλωση πνευματικών δικαιωμάτων και τους όρους της άδειας. Οι [όροι τρίτων](THIRD-PARTY-NOTICES.md) παραμένουν σε ισχύ.
 
-## Project Doctor · build doctor.5
+## Project Doctor · build doctor.6
 
 Σε νέο focused project τρέξτε `npm run --silent doctor`. Για προηγούμενη εγκατάσταση ή για τη συλλογή αναφοράς δώστε από τη ρίζα του repo `node admin-kit-agent/scripts/doctor.mjs /path/to/project`. Η εξωτερική εντολή διαβάζει τα αρχεία χωρίς να εκτελεί κώδικα του project. Η διάγνωση επιστρέφει JSON. Ο κωδικός 1 δηλώνει σφάλματα, ενώ οι προειδοποιήσεις μόνες τους επιστρέφουν 0.
 
@@ -128,9 +152,13 @@ NODE20=/path/to/node20/bin/node NODE24=/path/to/node24/bin/node node scripts/che
 
 Αν το dry run επιστρέψει `blocked: true`, διαβάστε το αρχείο, τη γραμμή και το κλειδί στο `risks`. Για δυναμικό κατάλογο καρτών δηλώστε ρητά τα σταθερά κλειδιά και δοκιμάστε ξανά πριν από την εγγραφή. Κάθε αρχείο preview χρειάζεται default export. Η αναζήτηση σελίδων και η αναζήτηση πίνακα δέχονται ελληνικές λέξεις και χωρίς τόνους.
 
-Για τις συγκρίσεις εικόνων δημιουργήστε νέα βάση με την doctor.5. Οι λεπτομέρειες βρίσκονται στο [QA](qa/README.md).
+Για τις συγκρίσεις εικόνων δημιουργήστε νέα βάση με την doctor.6. Οι λεπτομέρειες βρίσκονται στο [QA](qa/README.md).
 
-### Τι αλλάζει στην doctor.5
+### Τι αλλάζει στην doctor.6
+
+- Το edit συγκρίνει τις εξαγωγές μέσω του εγκατεστημένου TypeScript πριν γράψει. Παραμένει διαθέσιμος βασικός στατικός έλεγχος πριν την εγκατάσταση.
+- Τα previews δέχονται τύπους όπως `Partial<Stock.Props>` και ελέγχουν εισαγωγές τύπων, δυναμικές εισαγωγές και το default export.
+- Ο Doctor εντοπίζει ελλείψεις σε ρυθμίσεις γλώσσας, μηνύματα και providers, καθώς και στα αρχικά εικονίδια του `scripts/icons`.
 
 - Το rename σταματά αν το component φορτώνεται δυναμικά από σταθερή διαδρομή ή αν το namespace επανεξάγεται. Κρατήστε τα αποθηκευμένα ονόματα σε ρητό χάρτη και ελέγξτε την τιμή στην οθόνη μετά την αλλαγή.
 - Το edit ελέγχει και τους δημόσιους τύπους και τις βοηθητικές συναρτήσεις. Το sync ελέγχει τις εισαγωγές των previews πριν γράψει. Για PREVIEW_UNVERIFIED εκτελέστε και τον τοπικό έλεγχο TypeScript.

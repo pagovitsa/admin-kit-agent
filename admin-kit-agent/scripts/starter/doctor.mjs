@@ -5,7 +5,7 @@ import { validVersion } from './semver.mjs'
 import { studio, checkPreview } from './studio.mjs'
 
 import { moduleReferences, decisionKey, decisionValue, sectionCalls } from './syntax.mjs'
-export const BUILD = 'doctor.5'
+export const BUILD = 'doctor.6'
 export const LOCK = '.admin-kit.lock'
 export function capabilities(root) {
   const read = (file) =>
@@ -77,6 +77,18 @@ export function diagnose(root, validate) {
       )
     if (!file('src/app/(app)/page.tsx'))
       add('OVERVIEW', 'src/app/(app)/page.tsx', 'Restore the overview route.')
+    if (!['tsx', 'jsx', 'js', 'ts'].some((ext) => file('src/app/layout.' + ext))) {
+      const group = ['tsx', 'jsx', 'js', 'ts']
+        .map((ext) => 'src/app/(app)/layout.' + ext)
+        .find(file)
+      if (!group || !read(group).includes('<html'))
+        add(
+          'LAYOUT',
+          'src/app/layout.tsx',
+          'Restore the root layout or verify the route group owns the document.',
+          group ? 'warning' : 'error',
+        )
+    }
     if (!file('node_modules/typescript/package.json'))
       add('INSTALL', 'node_modules', 'Run npm ci before npm run check.', 'warning')
     const pkg = json('package.json')
@@ -95,12 +107,21 @@ export function diagnose(root, validate) {
       const core = new Map([
         ['src/config/admin', 'ts'],
         ['src/config/navigation', 'ts'],
+        ['src/config/messages', 'ts'],
+        ['src/config/locale', 'ts'],
+        ['src/app/providers', 'tsx'],
+        ['src/config/examples', 'ts'],
+        ['src/components/shell/app-shell', 'tsx'],
         ['src/lib/search-text', 'ts'],
         ['src/services/records', 'ts'],
         ['src/lib/record-display', 'ts'],
         ['src/components/admin/section-page', 'tsx'],
       ])
       const seen = new Set()
+      const relevant = [
+        'admin-memory.json',
+        ...Array.from(core.keys(), (key) => posix.basename(key)),
+      ]
       function walk(dir) {
         for (const entry of readdirSync(at(dir), { withFileTypes: true })) {
           const path = dir + '/' + entry.name
@@ -110,12 +131,7 @@ export function diagnose(root, validate) {
           }
           if (!entry.isFile() || !/\.[cm]?[jt]sx?$/.test(path) || path.endsWith('.d.ts')) continue
           const source = read(path)
-          if (
-            !/admin-memory|navigation|search-text|section-page|record-display|records|admin/.test(
-              source,
-            )
-          )
-            continue
+          if (!relevant.some((name) => source.includes(name))) continue
           for (const specifier of moduleReferences(source)) {
             if (posix.basename(specifier) === 'admin-memory.json')
               add(
@@ -153,7 +169,7 @@ export function diagnose(root, validate) {
       walk('src')
     })
     if (info.mode === 'focused') {
-      const hasStudio = [BUILD, 'doctor.4', 'doctor.3', 'doctor.2'].includes(info.build)
+      const hasStudio = [BUILD, 'doctor.5', 'doctor.4', 'doctor.3', 'doctor.2'].includes(info.build)
       const hasDoctor = hasStudio || info.build === 'doctor.1'
       if (hasDoctor) {
         for (const [key, script] of Object.entries({
@@ -163,7 +179,16 @@ export function diagnose(root, validate) {
           if (pkg.scripts?.[key] !== script)
             add('SCRIPT', 'package.json', 'Restore scripts.' + key + ' to ' + script)
         }
-        if (info.build === BUILD) {
+        if (info.build === BUILD || info.build === 'doctor.5') {
+          for (const asset of ['indigo.svg', 'indigo.ico', 'berry.ico', 'teal.ico', 'ocean.ico']) {
+            const path = 'scripts/icons/' + asset
+            if (!file(path))
+              add(
+                'MISSING_ICON',
+                path,
+                'Restore the stock theme asset from this build. Keep custom app icons.',
+              )
+          }
           for (const helper of ['branding', 'semver']) {
             const path = 'scripts/' + helper + '.mjs'
             if (!file(path)) add('CAPABILITY', path, 'Restore the ' + helper + ' helper.')
