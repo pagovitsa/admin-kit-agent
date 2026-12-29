@@ -226,6 +226,14 @@ export function readRegularFile(path) {
 
 export const sha256 = (data) => createHash('sha256').update(data).digest('hex')
 
+// Codex prefixes installed plugin skills automatically. Project-local skills
+// use their bare frontmatter name, which can collide with global installations.
+export function projectSkill(file, data) {
+  if (!file.endsWith('/SKILL.md')) return data
+  const names = /^(---\r?\nname: )(accessibility|vercel-composition-patterns|vercel-react-best-practices|web-design-guidelines)(?=\r?\n)/
+  return Buffer.from(data.toString('utf8').replace(names, '$1bcoders-$2'))
+}
+
 /** SHA-256 of a regular file (never through a symbolic link). */
 export const hashFile = (path) => sha256(readRegularFile(path).data)
 
@@ -233,8 +241,9 @@ export const hashFile = (path) => sha256(readRegularFile(path).data)
  * Copies one selected file. The destination must not exist (`wx`), so a file or link planted at the
  * destination is never written through. Returns the SHA-256 of the bytes that were copied.
  */
-export function copyFile(from, to, { keepTimes = false } = {}) {
-  const { data, stats } = readRegularFile(from)
+export function copyFile(from, to, { keepTimes = false, projectSkillPath } = {}) {
+  const { data: original, stats } = readRegularFile(from)
+  const data = projectSkillPath ? projectSkill(projectSkillPath, original) : original
   mkdirSync(dirname(to), { recursive: true })
   writeFileSync(to, data, { flag: 'wx', mode: stats.mode & 0o777 })
   if (keepTimes) utimesSync(to, stats.atime, stats.mtime)

@@ -1,10 +1,11 @@
 {
   "name": "admin-kit",
-  "version": "0.5.0",
+  "version": "0.6.0-rc.1",
   "description": "Build and extend a project-specific Next.js admin from a brief. Add pages, components, branding and data integrations.",
   "author": { "name": "bcoders" },
   "license": "MIT",
   "skills": "./skills/",
+  "hooks": "./hooks/codex.json",
   "interface": {
     "displayName": "Admin Kit Agent",
     "shortDescription": "Create an admin interface or update an existing component.",

@@ -21,7 +21,7 @@ export default function Overview() {
                 <ArrowUpRight aria-hidden="true" className="size-5 text-fg-muted" />
               </div>
               <div className="mt-6 text-3xl font-semibold tabular-nums">
-                {section.endpoint ? uiText('Open') : section.rows.length}
+                {section.endpoint || section.crud ? uiText('Open') : section.rows.length}
               </div>
               <p className="mt-3 truncate text-sm text-fg-muted">
                 {section.fields.map((f) => f.label).join(' · ')}

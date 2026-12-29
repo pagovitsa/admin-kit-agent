@@ -9,7 +9,7 @@
 // (owner.json: tool, process id, host, start time); a later run removes a staging folder only when
 // that record shows its owner is gone, so a run killed with SIGKILL can simply be retried and a
 // run that is still working is never disturbed.
-import { lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs'
 import { hostname } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -159,7 +159,7 @@ async function main() {
 
   let copied = 0
   for (const [from, to] of plan) {
-    copyFile(from, join(project, to))
+    copyFile(from, join(project, to), { projectSkillPath: to.startsWith('.agents/skills/') ? to : undefined })
     if (++copied % 20 === 0) await pause()
   }
   if (generator) generator.focus(project, root, brief)
@@ -227,7 +227,9 @@ try {
 console.log(`Admin Kit scaffolded into ${target}`)
 console.log('Next: cd into it, run "npm ci", then ' + (process.argv[3] === '--brief' ? '"npm run format", ' : '') + '"npm run check" and "npm run dev".')
 if (process.argv[3] === '--brief') {
-  console.log('Focused admin. Sample data is public. Authentication and persistent writes are not included.')
+  console.log(existsSync(join(target,'prisma/schema.prisma'))
+    ? 'Read BACKEND.md before use. Configure Supabase and deploy the migration explicitly.'
+    : 'Focused admin. Sample data is public. Authentication and persistent writes are not included.')
 } else console.log(
   'Note: the sign-in, sign-up and verification screens are UI demos. They do not authenticate anyone;\n' +
     'add real authentication and server-side permission checks before using real data.',

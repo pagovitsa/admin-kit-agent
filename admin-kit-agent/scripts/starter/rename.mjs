@@ -121,10 +121,12 @@ function projectService(root) {
     useCaseSensitiveFileNames: () => ts.sys.useCaseSensitiveFileNames,
     getCompilationSettings: () => parsed.options,
     getScriptFileNames: () => parsed.fileNames,
-    getScriptVersion: (path) => (staged.has(path) ? '1' : '0'),
+    getScriptVersion: (path) => (staged.has(resolve(path)) ? '1' : '0'),
     getCurrentDirectory: () => root,
     getDefaultLibFileName: ts.getDefaultLibFilePath,
-    getScriptSnapshot(path) {
+    getScriptSnapshot(fileName) {
+      // TypeScript uses forward slashes even when Node resolves Windows paths with backslashes.
+      const path = resolve(fileName)
       if (staged.has(path)) return ts.ScriptSnapshot.fromString(staged.get(path))
       if (!snapshots.has(path)) {
         const text = ts.sys.readFile(path)
@@ -159,7 +161,7 @@ export function checkEdit(root, file, source, next) {
   }
   try {
     const prior = publicNames()
-    staged.set(file, next)
+    staged.set(resolve(file), next)
     const error = service.getSyntacticDiagnostics(file)[0]
     if (error)
       throw Error(
@@ -196,7 +198,8 @@ export function renameComponent(root, file, from, to, dryRun, replace) {
     const groups = new Map()
     // TypeScript preserves public keys and aliases via prefix/suffix edits.
     const preservedBindings = []
-    for (const { fileName: path, textSpan, prefixText = '', suffixText = '' } of locations) {
+    for (const { fileName, textSpan, prefixText = '', suffixText = '' } of locations) {
+      const path = resolve(fileName)
       const rel = relative(root, path)
       if (
         !['src', 'tests'].includes(rel.split(sep)[0]) ||
@@ -250,7 +253,7 @@ export function renameComponent(root, file, from, to, dryRun, replace) {
       }
       staged.set(path, text)
     }
-    if (!componentNames(staged.get(file) ?? '').includes(to))
+    if (!componentNames(staged.get(resolve(file)) ?? '').includes(to))
       throw Error('Export could not be renamed')
     const problem = ts
       .getPreEmitDiagnostics(service.getProgram())

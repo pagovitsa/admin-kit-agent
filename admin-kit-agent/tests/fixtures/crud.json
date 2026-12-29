@@ -1,0 +1,19 @@
+{
+  "name": "Aster Suites",
+  "home": "Overview",
+  "theme": "ocean",
+  "locale": "el",
+  "backend": "supabase-prisma",
+  "sections": [
+    {
+      "label": "Bookings",
+      "slug": "bookings",
+      "crud": true,
+      "fields": [
+        { "key": "guest", "label": "Guest", "type": "text" },
+        { "key": "amount", "label": "Amount", "type": "number" }
+      ],
+      "rows": []
+    }
+  ]
+}

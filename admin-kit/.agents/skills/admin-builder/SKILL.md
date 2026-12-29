@@ -11,6 +11,10 @@ Use this skill for actual implementation. Work in the user's language. Keep prom
 
 Resolve the installed plugin root by going two directories up from **this** SKILL.md, or use CLAUDE_PLUGIN_ROOT in Claude Code. The root contains scripts/scaffold.mjs and template/. A skill copied into a generated project's .agents or .claude folder has no generator. In that case use the project commands directly. Inspect package.json and the requested target. A project with adminKit.version is already initialized. Never scaffold over it. In a non-kit codebase adapt to its conventions instead of replacing its source tree.
 
+## Optional managed records in doctor.7
+
+For an explicit request for database-backed CRUD use the focused generator with "backend":"supabase-prisma". Read scripts/backend/BACKEND.md and tests/fixtures/crud.json in the plugin, or BACKEND.md in the generated app. Each managed section needs "crud":true, empty rows, explicit text or number types and no endpoint. Use the existing page command to add sections. Supabase verifies users and the API authorizes viewer, editor and admin roles. Static content remains public. Never run a migration, grant database access or configure a live account without explicit authorization. For local demos omit backend and crud.
+
 ## New dashboard
 
 When the user asks for an admin tailored to a business, use focused mode. Work in a new child directory when starting from an empty workspace. Avoid putting a brief file inside the target. Infer useful fields from the prompt. Use invented sample data only for demos. Pass JSON via stdin with a quoted heredoc or as a separate JSON file.

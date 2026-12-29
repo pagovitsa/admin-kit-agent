@@ -1,0 +1,18 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["admin_kit"]
+}
+
+model AdminRecord {
+  id        String   @id @default(uuid()) @db.Uuid
+  section   String   @db.VarChar(100)
+  data      Json     @db.JsonB
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([section, createdAt, id])
+  @@schema("admin_kit")
+}

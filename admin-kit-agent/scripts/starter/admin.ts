@@ -7,6 +7,7 @@ export interface Section {
   fields: { key: string; label: string; type?: string }[]
   rows: Row[]
   endpoint?: string
+  crud?: boolean
 }
 export const admin: {
   name: string

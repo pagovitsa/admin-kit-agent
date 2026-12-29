@@ -26,7 +26,7 @@
 import { chmodSync, existsSync, lstatSync, readFileSync, readdirSync, rmdirSync, rmSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { SelectionError, collectFiles, hashFile, readRegularFile, writeFileAtomic } from './_files.mjs'
+import { SelectionError, collectFiles, hashFile, readRegularFile, writeFileAtomic, projectSkill, sha256 } from './_files.mjs'
 import { readKit } from './_kit.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -100,11 +100,11 @@ function pruneEmptyFolders(top, removedFiles) {
 }
 
 /** Makes `destDir` hold exactly `wanted` (path -> hash), reading each file from `fromPath(path)`. */
-function apply(destDir, current, wanted, fromPath) {
+function apply(destDir, current, wanted, fromPath, transform = (_, data) => data) {
   const { add, change, remove } = compare(current, wanted)
   for (const file of [...add, ...change]) {
     const { data, stats } = readRegularFile(fromPath(file))
-    writeFileAtomic(join(destDir, file), data)
+    writeFileAtomic(join(destDir, file), transform(file, data))
     chmodSync(join(destDir, file), stats.mode & 0o777)
   }
   for (const file of remove) rmSync(join(destDir, file), { force: true })
@@ -199,11 +199,15 @@ function skills() {
       const stats = lstatSync(dir, { throwIfNoEntry: false })
       if (stats && !stats.isDirectory()) throw new SelectionError('Not a real folder: ' + dir, dir)
     }
-    const wanted = hashes(join(root, from), collectFiles(join(root, from)))
+    const transform = to === '.agents/skills' ? projectSkill : (_, data) => data
+    const wanted = new Map(collectFiles(join(root, from)).map(file => {
+      const { data } = readRegularFile(join(root, from, file))
+      return [file, sha256(transform(file, data))]
+    }))
     const dest = join(source, to)
     const current = lstatSync(dest, { throwIfNoEntry: false }) ? hashes(dest, collectFiles(dest)) : new Map()
     const differences = compare(current, wanted)
-    plans.push({ from, to, dest, current, wanted, differences })
+    plans.push({ from, to, dest, current, wanted, differences, transform })
   }
   const fixing = flags.has('--fix-skills')
   const conflicts = plans.some(({ differences }) => differences.change.length || differences.remove.length)
@@ -212,12 +216,12 @@ function skills() {
     return 1
   }
   let total = 0
-  for (const { from, to, dest, current, wanted, differences } of plans) {
+  for (const { from, to, dest, current, wanted, differences, transform } of plans) {
     total += differences.count
     if (differences.count === 0) {
       console.log(`${to} equals the plugin's ${from}/ (${wanted.size} files).`)
     } else if (flags.has('--fix-skills')) {
-      apply(dest, current, wanted, (file) => join(root, from, file))
+      apply(dest, current, wanted, (file) => join(root, from, file), transform)
       console.log(`${to} updated from the plugin's ${from}/: ${differences.add.length} added, ${differences.change.length} updated, ${differences.remove.length} removed.`)
     } else {
       printDifferences(`${to} differs from the plugin's ${from}/ (+ missing in the project, ~ different, - only in the project):`, differences)
