@@ -15,6 +15,7 @@ import { capabilities, diagnose, runDoctor, LOCK } from './doctor.mjs'
 import { setTimeout as delay } from 'node:timers/promises'
 import { updateIcons } from './branding.mjs'
 import { studio } from './studio.mjs'
+import { sectionCalls } from './syntax.mjs'
 import { randomUUID } from 'node:crypto'
 
 function requireValue(ok, message) {
@@ -30,7 +31,8 @@ const keys = (v, allowed) =>
     'Expected only: ' + allowed.join(', '),
   )
 export function validate(data) {
-  keys(data, ['name', 'theme', 'home', 'sections', 'design', 'locale'])
+  keys(data, ['name', 'theme', 'home', 'sections', 'design', 'locale', 'backend'])
+  requireValue(data.backend === undefined || data.backend === 'supabase-prisma', 'Unknown backend')
   requireValue(text(data.name) && text(data.home), 'Supply name and home labels')
   requireValue(
     ['indigo', 'teal', 'berry', 'ocean'].includes(data.theme),
@@ -61,7 +63,14 @@ export function validate(data) {
     'not-found',
   ])
   for (const section of data.sections) {
-    keys(section, ['slug', 'label', 'fields', 'rows', 'endpoint'])
+    keys(section, ['slug', 'label', 'fields', 'rows', 'endpoint', 'crud'])
+    if (section.crud !== undefined) {
+      requireValue(section.crud === true && data.backend === 'supabase-prisma' &&
+        Array.isArray(section.rows) && !section.rows.length && section.endpoint === undefined &&
+        Array.isArray(section.fields) && section.fields.length <= 64 &&
+        section.fields.every(f => f?.type === 'text' || f?.type === 'number'),
+        'CRUD needs supabase-prisma, typed fields (up to 64), empty rows and no endpoint')
+    }
     const { slug, label, fields, rows, endpoint } = section
     requireValue(
       text(slug) && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(slug) && !seen.has(slug),
@@ -159,14 +168,16 @@ function run(root) {
       JSON.stringify(
         {
           ...capabilities(root),
+          backend: data.backend,
           name: data.name,
           theme: data.theme,
           locale: data.locale ?? 'en',
-          sections: data.sections.map(({ slug, label, fields, endpoint, rows }) => ({
+          sections: data.sections.map(({ slug, label, fields, endpoint, rows, crud }) => ({
             slug,
             label,
             fields,
             endpoint,
+            crud,
             count: rows.length,
           })),
           design: data.design,
@@ -194,6 +205,13 @@ function run(root) {
       if (!existsSync(html)) continue // Dynamic routes have no static HTML.
       const source = readFileSync(html, 'utf8')
       const markers = [...source.matchAll(/data-admin-section="([^"]*)"/g)]
+      if (data.backend === 'supabase-prisma') {
+        // A signed-out build renders only the login gate. Validate the route separately.
+        const calls = sectionCalls(readFileSync(at('src/app/(app)/' + slug + '/page.tsx'), 'utf8'))
+        requireValue(source.includes('data-admin-login="true"') && !markers.length &&
+          calls.length === 1 && calls[0] === slug, 'Wrong gated section on /' + slug)
+        continue
+      }
       if (
         markers.length ||
         readFileSync(at('src/app/(app)/' + slug + '/page.tsx'), 'utf8').includes('<SectionPage')

@@ -8,8 +8,8 @@
 
 Build a Next.js admin interface with a working dashboard, reusable components and a Codex and Claude Code plugin that understands the project.
 
-[![Version](https://img.shields.io/badge/version-0.5.0-5145CD)](admin-kit-agent/CHANGELOG.md)
-[![Project Doctor](https://img.shields.io/badge/Project_Doctor-doctor.6-087567)](admin-kit-agent/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.6.0--rc.1-5145CD)](admin-kit-agent/CHANGELOG.md)
+[![Project Doctor](https://img.shields.io/badge/Project_Doctor-doctor.7-087567)](admin-kit-agent/CHANGELOG.md)
 [![MIT](https://img.shields.io/badge/license-MIT-15803D)](LICENSE)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-151515)
 ![React 19](https://img.shields.io/badge/React-19-0369A1)
@@ -19,7 +19,13 @@ Build a Next.js admin interface with a working dashboard, reusable components an
 
 </div>
 
-## What changed in doctor.6
+## Release candidate 0.6.0-rc.1 · doctor.7
+
+Create a focused app with [optional Supabase authentication and Prisma CRUD](admin-kit-agent/scripts/backend/BACKEND.md). Start with the [example brief](admin-kit-agent/tests/fixtures/crud.json). The reference gallery stays public. No databases are created or migrated automatically.
+
+Review the Admin Kit hooks in Codex Settings → Hooks before trusting them. In an Admin Kit workspace, the patch checks guard environment file edits and run local formatting and lint checks. The Stop hook checks TypeScript. These checks do not isolate shell access or replace CI. Only enable them for trusted project code and dependencies.
+
+## Changes retained from doctor.6
 
 [Upgrade from an earlier build](docs/doctor-6.md#upgrade-an-existing-marketplace) · [Release checks](.github/workflows/release-checks.yml)
 
@@ -41,19 +47,19 @@ See the [changelog](admin-kit-agent/CHANGELOG.md) for all changes since 0.3.3. E
 With Node 24, npm and your chosen CLI on PATH, run the first line once from this checkout. Keep the new directory. Run the lines for your assistant, then start a fresh session in an empty folder.
 
 ```sh
-node admin-kit-agent/scripts/prepare-marketplace.mjs ../bcoders-0.5.0 --both
+node admin-kit-agent/scripts/prepare-marketplace.mjs ../bcoders-0.6.0-rc.1 --both
 # Codex
-codex plugin marketplace add "$PWD/../bcoders-0.5.0"
+codex plugin marketplace add "$PWD/../bcoders-0.6.0-rc.1"
 codex plugin add admin-kit@bcoders
 # Claude Code
-claude plugin install admin-kit --marketplace "$PWD/../bcoders-0.5.0/admin-kit-agent"
+claude plugin install admin-kit --marketplace "$PWD/../bcoders-0.6.0-rc.1/admin-kit-agent"
 ```
 
 1. “Use admin-kit and admin-builder to create a hotel admin with Overview, Bookings and Rooms. Include guest and status with sample bookings.”
 2. Open the generated folder. “Add a BookingFilter component to Bookings with status filters and a live result count.”
 3. “Update BookingFilter to reset search and status together. Rename the app Aster Suites and use the ocean palette. Preserve the data.”
 
-The [builder guide](admin-kit-agent/skills/admin-builder/SKILL.md) includes the JSON format for `node admin-kit-agent/scripts/scaffold.mjs my-admin --brief brief.json`. Run `npm ci`, `npm run format` and `npm run check` inside the new app. Use `npm run admin -- inspect` before subsequent edits. Focused mode supports same-origin GET arrays under /api and local samples. Supply your own authentication and backend for persistent changes. The gallery below shows the full reference kit.
+The [builder guide](admin-kit-agent/skills/admin-builder/SKILL.md) includes the JSON format for `node admin-kit-agent/scripts/scaffold.mjs my-admin --brief brief.json`. Run `npm ci`, `npm run format` and `npm run check` inside the new app. Use `npm run admin -- inspect` before subsequent edits. Focused mode supports same-origin GET arrays under /api and local samples. Choose the optional backend for authenticated writes. The gallery below shows the full reference kit.
 
 ## UI library
 
@@ -147,8 +153,8 @@ Use `/admin-kit:init ../another-admin` to create a fresh app. Ask `admin-kit-bui
 For a persistent installation, create a clean marketplace outside this checkout. Keep the directory after installation. Even if you have run browser QA, its dependencies and reports stay out of the Claude Code cache.
 
 ```sh
-node admin-kit-agent/scripts/prepare-marketplace.mjs ../admin-kit-marketplace-0.5.0
-claude plugin install admin-kit --marketplace "$PWD/../admin-kit-marketplace-0.5.0"
+node admin-kit-agent/scripts/prepare-marketplace.mjs ../admin-kit-marketplace-0.6.0-rc.1
+claude plugin install admin-kit --marketplace "$PWD/../admin-kit-marketplace-0.6.0-rc.1"
 ```
 
 For Codex, open the generated app and start with `AGENTS.md`. The app includes local skills. Run the checks below directly when working outside Claude Code.

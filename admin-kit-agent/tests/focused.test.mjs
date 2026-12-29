@@ -202,7 +202,7 @@ test('Doctor distinguishes stale previews, conflicts, orphan routes, active lock
   const { target, create, run } = setup(t)
   assert.equal(create(spec).status, 0)
   const inspect = JSON.parse(run('inspect').stdout)
-  assert.equal(inspect.build, 'doctor.6')
+  assert.equal(inspect.build, 'doctor.7')
   assert(inspect.capabilities.doctor && inspect.capabilities.lockedWrites)
   assert.equal(run('component', 'Library').status, 0)
   assert.equal(run('example', 'Library', 'showcase').status, 0)

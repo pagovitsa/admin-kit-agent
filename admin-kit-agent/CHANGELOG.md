@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0-rc.1 — local release candidate
+
+- Add optional Supabase Auth and Prisma CRUD for explicitly selected sections.
+- Introduce Codex patch checks and restrict Claude agents. Update the App Router guidance.
+- Keep the default reference gallery and sample-only workflows independent of backend dependencies.
+
 ## 0.5.0 · doctor.6 — 2026-12-29
 
 ### Project Doctor · doctor.6

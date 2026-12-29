@@ -5,7 +5,7 @@ import { validVersion } from './semver.mjs'
 import { studio, checkPreview } from './studio.mjs'
 
 import { moduleReferences, decisionKey, decisionValue, sectionCalls } from './syntax.mjs'
-export const BUILD = 'doctor.6'
+export const BUILD = 'doctor.7'
 export const LOCK = '.admin-kit.lock'
 export function capabilities(root) {
   const read = (file) =>
@@ -225,6 +225,13 @@ export function diagnose(root, validate) {
         )
       const config = 'src/config/admin.json'
       const data = check(config, 'CONFIG', () => validate(json(config)))
+      if (data?.backend === 'supabase-prisma') {
+        for (const file of ['prisma/schema.prisma', 'prisma.config.ts',
+          'src/app/api/admin/[[...resource]]/route.ts', 'src/lib/admin-db.ts', 'src/lib/admin-policy.ts',
+          'src/components/admin/crud-page.tsx', 'src/components/admin/admin-session.tsx']) {
+          if (!existsSync(join(root,file))) add('BACKEND', file, 'Restore the generated backend file.')
+        }
+      }
       const pages = 'src/app/(app)'
       if (data)
         check(pages, 'ROUTES', () => {

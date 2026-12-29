@@ -2,7 +2,7 @@ import { colors, updateIcons } from './starter/branding.mjs'
 import { mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { studio } from './starter/studio.mjs'
-import { copyFile } from './_files.mjs'
+import { collectFiles, copyFile } from './_files.mjs'
 import { pageSource, validate } from './starter/admin.mjs'
 
 export function focusedFile(name) {
@@ -138,9 +138,39 @@ export const unlistedRoutes: readonly string[] = ['/component-preview'] // Local
 :root[data-brand='ocean'] { --brand-500: ${colors.ocean}; --brand-600: #064674; --brand-300: #7dd3fc; }
 `,
   )
+  const backend = data.backend === 'supabase-prisma'
+  let backendLock
+  if (backend) {
+    const source = join(root, 'scripts/backend')
+    for (const file of collectFiles(source)) {
+      if (file !== 'package-lock.json') put(file, readFileSync(join(source, file), 'utf8'))
+    }
+    backendLock = JSON.parse(readFileSync(join(source,'package-lock.json'), 'utf8'))
+    edit('package-lock.json', () => JSON.stringify(backendLock, null, 2) + '\n')
+    edit('src/components/admin/section-page.tsx', s => s.replace(
+      'export function SectionPage({ section }: { section: Section }) {',
+      "export function SectionPage({ section }: { section: Section }) {\n  if (section.crud) return <CrudPage key={section.slug} section={section} />\n  return <ReadPage section={section} />\n}\nfunction ReadPage({ section }: { section: Section }) {",
+    ).replace("import { Badge }", "import { CrudPage } from '@/components/admin/crud-page'\nimport { Badge }"))
+    edit('src/app/(app)/layout.tsx', s => "import { AdminSession, SessionBar } from '@/components/admin/admin-session'\n" +
+      s.replace('<AppShell>{children}</AppShell>', '<AdminSession><AppShell><SessionBar />{children}</AppShell></AdminSession>'))
+    edit('.gitignore', s => s + '\n!.env.example\n')
+  }
   edit('package.json', (s) => {
     const pkg = JSON.parse(s)
     pkg.adminKit.mode = 'focused'
+    if (backend) {
+      const locked = backendLock.packages['']
+      for (const key of ['dependencies', 'devDependencies']) {
+        for (const [name, version] of Object.entries(pkg[key]))
+          if (locked[key][name] !== version) throw Error('Refresh the backend lockfile for ' + name)
+        pkg[key] = locked[key]
+      }
+      pkg.adminKit.backend = data.backend
+      pkg.overrides = { effect: '3.22.6', mysql2: '3.27.0' }
+      pkg.scripts['db:generate'] = 'prisma generate'
+      pkg.scripts['db:deploy'] = 'prisma migrate deploy'
+      pkg.scripts.postinstall = 'prisma generate'
+    }
     pkg.scripts.doctor = 'node scripts/admin.mjs doctor'
     pkg.scripts.preview = 'node scripts/admin.mjs sync && next dev --webpack -H 127.0.0.1'
     pkg.scripts.admin = 'node scripts/admin.mjs'
