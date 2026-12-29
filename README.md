@@ -23,6 +23,8 @@ Build a Next.js admin interface with a working dashboard, reusable components an
 
 Create a focused app with [optional Supabase authentication and Prisma CRUD](admin-kit-agent/scripts/backend/BACKEND.md). Start with the [example brief](admin-kit-agent/tests/fixtures/crud.json). The reference gallery stays public. No databases are created or migrated automatically.
 
+Installed skills use the Codex prefix `admin-kit:`. In generated projects, the four bundled accessibility, composition, React and design guideline skills use a `bcoders-` prefix under `.agents/skills` so they can coexist with global skills. Claude copies keep their original names.
+
 Review the Admin Kit hooks in Codex Settings → Hooks before trusting them. In an Admin Kit workspace, the patch checks guard environment file edits and run local formatting and lint checks. The Stop hook checks TypeScript. These checks do not isolate shell access or replace CI. Only enable them for trusted project code and dependencies.
 
 ## Changes retained from doctor.6

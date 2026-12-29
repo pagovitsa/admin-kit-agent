@@ -159,7 +159,7 @@ async function main() {
 
   let copied = 0
   for (const [from, to] of plan) {
-    copyFile(from, join(project, to))
+    copyFile(from, join(project, to), { projectSkillPath: to.startsWith('.agents/skills/') ? to : undefined })
     if (++copied % 20 === 0) await pause()
   }
   if (generator) generator.focus(project, root, brief)

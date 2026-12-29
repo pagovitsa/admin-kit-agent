@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { join } from 'node:path'
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { makeWork, node, pkgRoot, readJson } from './_helpers.mjs'
 import { validate } from '../scripts/starter/admin.mjs'
 
@@ -40,6 +40,17 @@ test('CRUD scaffold includes a reproducible backend only on request', (t) => {
     input: JSON.stringify(spec),
   })
   assert.equal(result.status, 0, result.stderr)
+  for (const [dir, name] of [
+    ['accessibility', 'accessibility'],
+    ['web-design-guidelines', 'web-design-guidelines'],
+    ['composition-patterns', 'vercel-composition-patterns'],
+    ['react-best-practices', 'vercel-react-best-practices'],
+  ]) {
+    const localName = (scope) =>
+      readFileSync(join(folder, scope, 'skills', dir, 'SKILL.md'), 'utf8').split(/\r?\n/)[1]
+    assert.equal(localName('.agents'), 'name: bcoders-' + name)
+    assert.equal(localName('.claude'), 'name: ' + name)
+  }
   const pkg = readJson(join(folder, 'package.json'))
   const lock = readJson(join(folder, 'package-lock.json'))
   assert.equal(pkg.adminKit.backend, spec.backend)
