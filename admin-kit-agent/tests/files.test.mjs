@@ -224,6 +224,8 @@ const edits = {
   'template/package.json adminKit.version': (dir) => edit(join(dir, 'template/package.json'), (pkg) => (pkg.adminKit.version = '9.9.9')),
   'template/package-lock.json version': (dir) => edit(join(dir, 'template/package-lock.json'), (lock) => (lock.version = '9.9.9')),
   'template/package-lock.json packages[""].version': (dir) => edit(join(dir, 'template/package-lock.json'), (lock) => (lock.packages[''].version = '9.9.9')),
+  'scripts/backend/package-lock.json version': (dir) => edit(join(dir, 'scripts/backend/package-lock.json'), (lock) => (lock.version = '9.9.9')),
+  'scripts/backend/package-lock.json packages[""].version': (dir) => edit(join(dir, 'scripts/backend/package-lock.json'), (lock) => (lock.packages[''].version = '9.9.9')),
   '.claude-plugin/plugin.json version': (dir) => edit(join(dir, '.claude-plugin/plugin.json'), (plugin) => (plugin.version = '9.9.9')),
   'CHANGELOG.md newest heading': (dir) => writeFileSync(join(dir, 'CHANGELOG.md'), '# Changelog\n\n## 9.9.9\n\n## 1.2.3\n'),
 }

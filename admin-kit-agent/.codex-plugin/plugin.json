@@ -1,6 +1,6 @@
 {
   "name": "admin-kit",
-  "version": "0.6.0-rc.1",
+  "version": "0.6.0-rc.2",
   "description": "Build and extend a project-specific Next.js admin from a brief. Add pages, components, branding and data integrations.",
   "author": { "name": "bcoders" },
   "license": "MIT",

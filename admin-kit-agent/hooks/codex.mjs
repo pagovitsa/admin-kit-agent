@@ -1,4 +1,4 @@
-// Codex reports a single patch in tool_input.command, including moves and multiple paths.
+// Codex sends both shell commands (Bash, including PowerShell) and patches in tool_input.command.
 import { existsSync, lstatSync, realpathSync } from 'node:fs'
 import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { isEnvFile } from '../scripts/_files.mjs'
@@ -12,11 +12,34 @@ import {
   runTool,
 } from './_lib.mjs'
 
+// Inspect literal path components, including redirects, option values, and nested commands.
+// A boundary before the dot keeps process.env, import.meta.env and my.env usable.
+// Never execute, expand, or echo the command. This is not a filesystem sandbox.
+function mentionsEnvFile(command) {
+  // Spaces and punctuation can be part of a quoted filename, e.g. ".env.example backup".
+  for (const [, , value] of command.matchAll(/(["'])([^"'\r\n]*)\1/g)) {
+    if (isEnvFile(value.split(/[\\/]/).at(-1))) return true
+  }
+  const paths = /(?:^|[\s\\/"'`=:,;|&()<>{*?])(\.env[^\s\\/"'`,;|&()<>]*)/gi
+  const matches = (text) => {
+    for (const [, name] of text.matchAll(paths)) {
+      if (isEnvFile(name)) return true
+    }
+    return false
+  }
+  if (matches(command)) return true
+  // Also catch adjacent quoted fragments and common shell line continuations.
+  const joined = command.replace(/[\\`^]\r?\n/g, '').replace(/["'`^]/g, '')
+  return joined !== command && matches(joined)
+}
+
 const input = readInput()
-if (typeof input.cwd !== 'string' || input.stop_hook_active) process.exit(0)
+const event = input.hook_event_name
+if (typeof input.cwd !== 'string' || (event === 'Stop' && input.stop_hook_active)) process.exit(0)
 const root = findKitRoot(input.cwd)
 if (!root) process.exit(0)
-const event = input.hook_event_name
+const command = input.tool_input?.command
+const shell = input.tool_name === 'Bash'
 const inside = (path) => {
   const name = relative(realpathSync(root), path)
   return (
@@ -27,13 +50,15 @@ const inside = (path) => {
       .some((part) => ['..', '.git', 'node_modules', '.next'].includes(part.toLowerCase()))
   )
 }
-const paths = [
-  ...String(input.tool_input?.command ?? '').matchAll(
-    /^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$/gm,
-  ),
-].map(([, value]) => resolve(input.cwd, value.trim()))
+const headers = /^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$/gm
+const paths = shell
+  ? []
+  : [...String(command ?? '').matchAll(headers)].map(([, value]) => resolve(input.cwd, value.trim()))
 if (event === 'PreToolUse') {
-  if (paths.some((file) => isEnvFile(basename(file)))) {
+  const blocked = shell
+    ? typeof command !== 'string' || mentionsEnvFile(command)
+    : paths.some((file) => isEnvFile(basename(file)))
+  if (blocked) {
     exitWith(
       2,
       process.stderr,

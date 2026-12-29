@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.6.0-rc.1 — local release candidate
+## 0.6.0-rc.2 — Codex shell checks
+
+- Check shell commands for direct references to `.env*` before execution in Admin Kit projects. The exact filename `.env.example` stays available. Review the updated hooks in Codex before use.
+- Keep formatting and lint checks scoped to patches. Limit the Stop recursion guard to the Stop event.
+- Check both version fields of the managed backend lockfile during release verification.
+- Document shell coverage, its limits and the expected `doctor.7` build.
+
+## 0.6.0-rc.1 — initial release candidate
 
 - Add optional Supabase Auth and Prisma CRUD for explicitly selected sections.
 - Introduce Codex patch checks and restrict Claude agents. Update the App Router guidance.

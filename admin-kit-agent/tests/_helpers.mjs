@@ -82,6 +82,7 @@ export function copyRealPlugin(dest) {
  */
 export function makeMiniPlugin(dest, { version = '1.2.3' } = {}) {
   for (const dir of ['scripts', 'hooks', 'bin', 'commands']) cpSync(join(pkgRoot, dir), join(dest, dir), { recursive: true })
+  write(join(dest, 'scripts/backend/package-lock.json'), JSON.stringify({ version, packages: { '': { version } } }))
   write(join(dest, '.claude-plugin/plugin.json'), JSON.stringify({ name: 'admin-kit', version }, null, 2))
   write(join(dest, 'README.md'), '# Mini\n')
   write(join(dest, 'CHANGELOG.md'), `# Changelog\n\n## ${version} — today\n\n- test fixture\n`)

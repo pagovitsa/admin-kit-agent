@@ -1,4 +1,4 @@
-# Admin Kit Agent 0.6.0-rc.1 · bcoders
+# Admin Kit Agent 0.6.0-rc.2 · bcoders
 
 Εργαλείο ανοιχτού κώδικα της bcoders για δημιουργία και επέκταση εφαρμογών Next.js 16, React 19, React Aria και Tailwind CSS 4. Το template περιέχει 54 σελίδες, 7 από αυτές dashboards, και 3 ανακατευθύνσεις. Το plugin έχει 9 skills, 2 agents, μία εντολή αρχικοποίησης και 3 hooks.
 
@@ -8,10 +8,10 @@
 
 ## Αναβάθμιση σε doctor.7
 
-Η τοπική έκδοση είναι 0.6.0-rc.1. Επιβεβαιώστε το build από το νέο project. Κρατήστε τον παλιό φάκελο μέχρι να ολοκληρωθεί ο έλεγχος. Δημιουργήστε νέο snapshot από τη ρίζα του repo.
+Η τοπική έκδοση είναι 0.6.0-rc.2. Επιβεβαιώστε το build από το νέο project. Κρατήστε τον παλιό φάκελο μέχρι να ολοκληρωθεί ο έλεγχος. Δημιουργήστε νέο snapshot από τη ρίζα του repo.
 
 ```sh
-node admin-kit-agent/scripts/prepare-marketplace.mjs ../bcoders-0.6.0-rc.1 --both
+node admin-kit-agent/scripts/prepare-marketplace.mjs ../bcoders-0.6.0-rc.2 --both
 ```
 
 Για αλλαγή πηγής, ελέγξτε πρώτα τις καταχωρίσεις με `codex plugin marketplace list` ή `claude plugin marketplace list`. Οι ακόλουθες εντολές αφορούν μόνο τοπικά marketplaces με μοναδικό plugin το Admin Kit. Αν μοιράζονται με άλλα plugins, κρατήστε την καταχώριση και ενημερώστε την αρχική πηγή. Εκτελέστε το τμήμα του δικού σας CLI. Σταματήστε σε κάθε σφάλμα.
@@ -20,27 +20,27 @@ node admin-kit-agent/scripts/prepare-marketplace.mjs ../bcoders-0.6.0-rc.1 --bot
 # Codex
 codex plugin remove admin-kit@bcoders
 codex plugin marketplace remove bcoders
-codex plugin marketplace add "$PWD/../bcoders-0.6.0-rc.1"
+codex plugin marketplace add "$PWD/../bcoders-0.6.0-rc.2"
 codex plugin add admin-kit@bcoders
 # Claude Code
 claude plugin uninstall admin-kit@admin-kit-local --keep-data
 claude plugin marketplace remove admin-kit-local
-claude plugin install admin-kit --marketplace "$PWD/../bcoders-0.6.0-rc.1/admin-kit-agent"
+claude plugin install admin-kit --marketplace "$PWD/../bcoders-0.6.0-rc.2/admin-kit-agent"
 ```
 
-Ανοίξτε νέα συνεδρία σε άδειο φάκελο. Ζητήστε ένα μικρό focused admin με την εγκατεστημένη έκδοση. Στο νέο project τρέξτε `npm run --silent doctor`. Τα `build` και `doctorBuild` πρέπει να γράφουν `doctor.6`. Πριν από το `npm ci` αναμένεται προειδοποίηση `INSTALL`. Τα παλιά projects κρατούν τα τοπικά scripts τους.
+Ανοίξτε νέα συνεδρία σε άδειο φάκελο. Ζητήστε ένα μικρό focused admin με την εγκατεστημένη έκδοση. Στο νέο project τρέξτε `npm run --silent doctor`. Τα `build` και `doctorBuild` πρέπει να γράφουν `doctor.7`. Πριν από το `npm ci` αναμένεται προειδοποίηση `INSTALL`. Τα παλιά projects κρατούν τα τοπικά scripts τους.
 
 ## Από άδειο φάκελο σε admin
 
 Με Node 24, npm και το κατάλληλο CLI στο PATH, τρέξτε την πρώτη εντολή μία φορά από τη ρίζα του repo. Κρατήστε τον φάκελο που δημιουργεί. Εκτελέστε τις εντολές για το εργαλείο σας και ανοίξτε νέα συνεδρία σε άδειο φάκελο.
 
 ```sh
-node admin-kit-agent/scripts/prepare-marketplace.mjs ../bcoders-0.6.0-rc.1 --both
+node admin-kit-agent/scripts/prepare-marketplace.mjs ../bcoders-0.6.0-rc.2 --both
 # Codex
-codex plugin marketplace add "$PWD/../bcoders-0.6.0-rc.1"
+codex plugin marketplace add "$PWD/../bcoders-0.6.0-rc.2"
 codex plugin add admin-kit@bcoders
 # Claude Code
-claude plugin install admin-kit --marketplace "$PWD/../bcoders-0.6.0-rc.1/admin-kit-agent"
+claude plugin install admin-kit --marketplace "$PWD/../bcoders-0.6.0-rc.2/admin-kit-agent"
 ```
 
 1. «Με το admin-kit και το admin-builder φτιάξε admin ξενοδοχείου με Overview, Bookings και Rooms. Βάλε δείγματα με Guest και Status.»
@@ -81,17 +81,21 @@ npm run dev
 
 ```sh
 claude --plugin-dir /path/to/admin-kit-agent
-node admin-kit-agent/scripts/prepare-marketplace.mjs ../admin-kit-marketplace-0.6.0-rc.1
-claude plugin install admin-kit --marketplace "$PWD/../admin-kit-marketplace-0.6.0-rc.1"
+node admin-kit-agent/scripts/prepare-marketplace.mjs ../admin-kit-marketplace-0.6.0-rc.2
+claude plugin install admin-kit --marketplace "$PWD/../admin-kit-marketplace-0.6.0-rc.2"
 ```
 
 Στο Claude Code η εντολή είναι `/admin-kit:init my-admin`. Το `admin-kit-builder` επεκτείνει το kit και το `accessibility-tester` κάνει review. Το `mcp.example.json` είναι προαιρετικό και δεν ενεργοποιείται αυτόματα.
 
-Στο Codex ανοίξτε τη ρίζα της νέας εφαρμογής. Το AGENTS.md παραπέμπει στα τοπικά .agents/skills και .claude/skills. Το CLAUDE.md περιλαμβάνει τις ίδιες οδηγίες. Στο Codex ελέγξτε τα hooks από Settings → Hooks πριν τα εγκρίνετε. Το plugin ελέγχει τις αλλαγές μέσω apply_patch και εκτελεί έλεγχο TypeScript στο Stop μόνο μέσα σε Admin Kit. Ενεργοποιήστε τα hooks μόνο σε αξιόπιστα projects. Στο Codex τρέξτε npm run check και τον έλεγχο browser χωριστά.
+Στο Codex ανοίξτε τη ρίζα της νέας εφαρμογής ή υποφάκελό της. Το AGENTS.md παραπέμπει στα τοπικά .agents/skills και .claude/skills. Το CLAUDE.md περιλαμβάνει τις ίδιες οδηγίες. Ελέγξτε τα hooks από Settings → Hooks πριν τα εγκρίνετε. Ενεργοποιήστε τα μόνο σε αξιόπιστα projects.
+
+Στα projects Admin Kit το PreToolUse του Codex εμποδίζει αλλαγές μέσω `apply_patch` και εντολές shell που αναφέρουν ρητά αρχεία `.env*`, ακόμη και για ανάγνωση. Επιτρέπεται μόνο το ακριβές όνομα `.env.example`. Το Codex αναφέρει και τις εντολές PowerShell ως `Bash`. Το PostToolUse ελέγχει μορφοποίηση και lint μετά το patch. Το Stop ελέγχει TypeScript. Τρέξτε `npm run check` και τον έλεγχο browser χωριστά.
+
+Ο έλεγχος εξετάζει το κείμενο της αρχικής εντολής. Μπορεί να μπλοκάρει ακόμη και αναφορές σε σχόλια. Δεν καλύπτει αξιόπιστα δυναμικές διαδρομές, έμμεση πρόσβαση από scripts ή επόμενες εισόδους σε ήδη ενεργή διεργασία. Για απομόνωση κρατήστε τα μυστικά εκτός του φακέλου εργασίας.
 
 - Το marker είναι adminKit.version στο package.json. Ελέγξτε το με node scripts/kit-info.mjs <folder> μέσα από το plugin.
-- Το PreToolUse καλύπτει Read, Edit και Write για τα δηλωμένα αρχεία .env. Δεν απομονώνει μυστικά από το shell, άλλα εργαλεία ή το Codex. Μη διατηρείτε μυστικά στο template ή σε αρχεία διανομής.
-- Το PostToolUse σε Edit/Write χρησιμοποιεί τους τοπικούς Prettier για ts, tsx, mts, cts, js, jsx, mjs, cjs, css, json και md και ESLint και Oxlint για τον κώδικα JS/TS. Το Stop ελέγχει TypeScript στα αναγνωρισμένα projects της συνεδρίας και το τρέχον kit. Τα χρονικά όρια περιλαμβάνουν όλα τα εργαλεία κάθε hook.
+- Στο Claude Code το PreToolUse καλύπτει Read, Edit και Write για τα δηλωμένα αρχεία .env. Δεν καλύπτει εντολές shell. Μη διατηρείτε μυστικά στο template ή σε αρχεία διανομής.
+- Στο Claude Code το PostToolUse σε Edit/Write χρησιμοποιεί τους τοπικούς Prettier για ts, tsx, mts, cts, js, jsx, mjs, cjs, css, json και md και ESLint και Oxlint για τον κώδικα JS/TS. Το Stop ελέγχει TypeScript στα αναγνωρισμένα projects της συνεδρίας και το τρέχον kit. Τα χρονικά όρια περιλαμβάνουν όλα τα εργαλεία κάθε hook.
 - Για τη γλώσσα, το νόμισμα, τις δεκαδικές συμβάσεις και τη ζώνη ώρας χρησιμοποιήστε src/config/locale.ts. Αμφίσημη εισαγωγή ποσού απαιτεί διόρθωση. Στο src/config/navigation.ts δηλώστε κάθε νέα σελίδα στο navigation ή αιτιολογήστε την εξαίρεσή της στο unlistedRoutes.
 
 ## Έλεγχοι τιμολογίων και κάλυψης στην 0.5.0
@@ -135,7 +139,7 @@ NODE20=/path/to/node20/bin/node NODE24=/path/to/node24/bin/node node scripts/che
 
 Ο κώδικας της bcoders διατίθεται με [MIT](LICENSE). Μπορείτε να τον χρησιμοποιήσετε, να τον τροποποιήσετε και να τον διανείμετε, και σε εμπορικά έργα, διατηρώντας τη δήλωση πνευματικών δικαιωμάτων και τους όρους της άδειας. Οι [όροι τρίτων](THIRD-PARTY-NOTICES.md) παραμένουν σε ισχύ.
 
-## Project Doctor · build doctor.6
+## Project Doctor · build doctor.7
 
 Σε νέο focused project τρέξτε `npm run --silent doctor`. Για προηγούμενη εγκατάσταση ή για τη συλλογή αναφοράς δώστε από τη ρίζα του repo `node admin-kit-agent/scripts/doctor.mjs /path/to/project`. Η εξωτερική εντολή διαβάζει τα αρχεία χωρίς να εκτελεί κώδικα του project. Η διάγνωση επιστρέφει JSON. Ο κωδικός 1 δηλώνει σφάλματα, ενώ οι προειδοποιήσεις μόνες τους επιστρέφουν 0.
 
@@ -154,7 +158,7 @@ NODE20=/path/to/node20/bin/node NODE24=/path/to/node24/bin/node node scripts/che
 
 Αν το dry run επιστρέψει `blocked: true`, διαβάστε το αρχείο, τη γραμμή και το κλειδί στο `risks`. Για δυναμικό κατάλογο καρτών δηλώστε ρητά τα σταθερά κλειδιά και δοκιμάστε ξανά πριν από την εγγραφή. Κάθε αρχείο preview χρειάζεται default export. Η αναζήτηση σελίδων και η αναζήτηση πίνακα δέχονται ελληνικές λέξεις και χωρίς τόνους.
 
-Για τις συγκρίσεις εικόνων δημιουργήστε νέα βάση με την doctor.6. Οι λεπτομέρειες βρίσκονται στο [QA](qa/README.md).
+Για τις συγκρίσεις εικόνων δημιουργήστε νέα βάση με την doctor.7. Οι λεπτομέρειες βρίσκονται στο [QA](qa/README.md).
 
 ### Τι αλλάζει στην doctor.6
 

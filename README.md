@@ -8,7 +8,7 @@
 
 Build a Next.js admin interface with a working dashboard, reusable components and a Codex and Claude Code plugin that understands the project.
 
-[![Version](https://img.shields.io/badge/version-0.6.0--rc.1-5145CD)](admin-kit-agent/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.6.0--rc.2-5145CD)](admin-kit-agent/CHANGELOG.md)
 [![Project Doctor](https://img.shields.io/badge/Project_Doctor-doctor.7-087567)](admin-kit-agent/CHANGELOG.md)
 [![MIT](https://img.shields.io/badge/license-MIT-15803D)](LICENSE)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-151515)
@@ -19,13 +19,15 @@ Build a Next.js admin interface with a working dashboard, reusable components an
 
 </div>
 
-## Release candidate 0.6.0-rc.1 · doctor.7
+## Release candidate 0.6.0-rc.2 · doctor.7
 
 Create a focused app with [optional Supabase authentication and Prisma CRUD](admin-kit-agent/scripts/backend/BACKEND.md). Start with the [example brief](admin-kit-agent/tests/fixtures/crud.json). The reference gallery stays public. No databases are created or migrated automatically.
 
 Installed skills use the Codex prefix `admin-kit:`. In generated projects, the four bundled accessibility, composition, React and design guideline skills use a `bcoders-` prefix under `.agents/skills` so they can coexist with global skills. Claude copies keep their original names.
 
-Review the Admin Kit hooks in Codex Settings → Hooks before trusting them. In an Admin Kit workspace, the patch checks guard environment file edits and run local formatting and lint checks. The Stop hook checks TypeScript. These checks do not isolate shell access or replace CI. Only enable them for trusted project code and dependencies.
+Review the Admin Kit hooks in Codex Settings → Hooks before trusting them. Open the generated app or one of its subdirectories. In an Admin Kit session, PreToolUse blocks patches targeting `.env*` and shell commands that explicitly reference those files, including reads, writes and redirects. Only the exact name `.env.example` is allowed. Codex reports PowerShell and other shell commands as `Bash`. PostToolUse checks formatting and lint after patches. Stop checks TypeScript.
+
+The shell check inspects command text before execution. It can flag literal filenames in comments and cannot reliably detect computed paths, indirect access by scripts, or later input to a running process. Keep secrets outside the workspace when you need isolation. Only enable the hooks for trusted project code and dependencies.
 
 ## Changes retained from doctor.6
 
@@ -49,12 +51,12 @@ See the [changelog](admin-kit-agent/CHANGELOG.md) for all changes since 0.3.3. E
 With Node 24, npm and your chosen CLI on PATH, run the first line once from this checkout. Keep the new directory. Run the lines for your assistant, then start a fresh session in an empty folder.
 
 ```sh
-node admin-kit-agent/scripts/prepare-marketplace.mjs ../bcoders-0.6.0-rc.1 --both
+node admin-kit-agent/scripts/prepare-marketplace.mjs ../bcoders-0.6.0-rc.2 --both
 # Codex
-codex plugin marketplace add "$PWD/../bcoders-0.6.0-rc.1"
+codex plugin marketplace add "$PWD/../bcoders-0.6.0-rc.2"
 codex plugin add admin-kit@bcoders
 # Claude Code
-claude plugin install admin-kit --marketplace "$PWD/../bcoders-0.6.0-rc.1/admin-kit-agent"
+claude plugin install admin-kit --marketplace "$PWD/../bcoders-0.6.0-rc.2/admin-kit-agent"
 ```
 
 1. “Use admin-kit and admin-builder to create a hotel admin with Overview, Bookings and Rooms. Include guest and status with sample bookings.”
@@ -155,8 +157,8 @@ Use `/admin-kit:init ../another-admin` to create a fresh app. Ask `admin-kit-bui
 For a persistent installation, create a clean marketplace outside this checkout. Keep the directory after installation. Even if you have run browser QA, its dependencies and reports stay out of the Claude Code cache.
 
 ```sh
-node admin-kit-agent/scripts/prepare-marketplace.mjs ../admin-kit-marketplace-0.6.0-rc.1
-claude plugin install admin-kit --marketplace "$PWD/../admin-kit-marketplace-0.6.0-rc.1"
+node admin-kit-agent/scripts/prepare-marketplace.mjs ../admin-kit-marketplace-0.6.0-rc.2
+claude plugin install admin-kit --marketplace "$PWD/../admin-kit-marketplace-0.6.0-rc.2"
 ```
 
 For Codex, open the generated app and start with `AGENTS.md`. The app includes local skills. Run the checks below directly when working outside Claude Code.
@@ -182,7 +184,7 @@ See the [browser test guide](admin-kit-agent/qa/README.md) for the Playwright se
 
 Use `npm run --silent doctor` in a new focused app. For older apps, the full gallery or missing local scripts, run `node admin-kit-agent/scripts/doctor.mjs /path/to/project` from this repository. The external command reads project files without executing the project's scripts. It reports version, build, detected features, errors and warnings in JSON. Exit 1 means at least one error. Warnings alone return 0.
 
-Build `doctor.6` checks missing and orphaned generated pages, memory shape, custom exports and preview consistency. Full gallery projects get basic package, overview and dependency checks. Use `npm run admin -- inspect` for current project details and `npm run check` for the full build. The doctor is read-only. Check source history before restoring a page. For a stale generated index, review the examples, run `npm run admin -- sync`, then repeat the diagnosis.
+Build `doctor.7` checks missing and orphaned generated pages, memory shape, custom exports and preview consistency. Full gallery projects get basic package, overview and dependency checks. Use `npm run admin -- inspect` for current project details and `npm run check` for the full build. The doctor is read-only. Check source history before restoring a page. For a stale generated index, review the examples, run `npm run admin -- sync`, then repeat the diagnosis.
 
 Project CLI writes are serialized with a local .admin-kit.lock file. A blocked writer times out after 15 seconds. If the process was killed, verify the recorded PID and confirm that no writer is active before removing a leftover lock. Direct file edits outside the CLI are independent. Refresh old visual baselines in a new directory because internal gallery and non-Chromium filenames now have reserved prefixes. Existing projects keep their own scripts until upgraded.
 

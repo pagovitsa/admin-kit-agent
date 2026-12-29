@@ -13,15 +13,15 @@ function readJson(root, file, problems) {
 }
 
 /**
- * Compares the version in .claude-plugin/plugin.json (the reference) with template/package.json
- * (`version` and `adminKit.version`), both entries of template/package-lock.json and the newest
- * CHANGELOG.md heading. Returns `{ version, fields, problems }`; `problems` is empty when all agree.
+ * Compare the release version across plugin manifests, the template, the backend
+ * lockfile, QA and the latest changelog entry. Small test packages can omit QA.
  */
 export function checkVersions(root) {
   const problems = []
   const plugin = readJson(root, '.claude-plugin/plugin.json', problems)
   const pkg = readJson(root, 'template/package.json', problems)
   const lock = readJson(root, 'template/package-lock.json', problems)
+  const backend = readJson(root, 'scripts/backend/package-lock.json', problems)
 
   const fields = [
     ['.claude-plugin/plugin.json version', plugin?.version],
@@ -29,6 +29,8 @@ export function checkVersions(root) {
     ['template/package.json adminKit.version', pkg?.adminKit?.version],
     ['template/package-lock.json version', lock?.version],
     ['template/package-lock.json packages[""].version', lock?.packages?.['']?.version],
+    ['scripts/backend/package-lock.json version', backend?.version],
+    ['scripts/backend/package-lock.json packages[""].version', backend?.packages?.['']?.version],
   ]
 
   if (existsSync(join(root, '.codex-plugin/plugin.json'))) {
