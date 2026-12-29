@@ -1,0 +1,53 @@
+name: Release checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  verify:
+    name: Plugin and reference app / Node ${{ matrix.node }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20.19.0', '24.12.0']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Verify package, skills and tests
+        working-directory: admin-kit-agent
+        run: node scripts/verify.mjs --strict --require-source
+      - name: Build and test a fresh reference app
+        run: |
+          node admin-kit-agent/scripts/scaffold.mjs "$RUNNER_TEMP/reference"
+          cd "$RUNNER_TEMP/reference"
+          npm ci
+          npm run check
+      - name: Verify saved widget keys in a focused project
+        if: matrix.node == '24.12.0'
+        run: node docs/check-widget-rename.mjs admin-kit-agent "$RUNNER_TEMP" --online
+      - name: Install browser test tools
+        if: matrix.node == '24.12.0'
+        working-directory: admin-kit-agent/qa
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Exercise all browser suites
+        if: matrix.node == '24.12.0'
+        working-directory: admin-kit-agent/qa
+        run: PROJECT_DIR="$RUNNER_TEMP/reference" node scripts/run.mjs
