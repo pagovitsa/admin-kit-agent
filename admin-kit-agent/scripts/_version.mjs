@@ -31,6 +31,9 @@ export function checkVersions(root) {
     ['template/package-lock.json packages[""].version', lock?.packages?.['']?.version],
   ]
 
+  if (existsSync(join(root, '.codex-plugin/plugin.json'))) {
+    fields.push(['.codex-plugin/plugin.json version',readJson(root,'.codex-plugin/plugin.json',problems)?.version])
+  }
   if (existsSync(join(root, 'qa/package.json')) || existsSync(join(root, 'qa/package-lock.json'))) {
     const qa = readJson(root, 'qa/package.json', problems)
     const qaLock = readJson(root, 'qa/package-lock.json', problems)

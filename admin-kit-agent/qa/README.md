@@ -164,3 +164,27 @@ cache, outside this repository.
 The route suite checks PROJECT_DIR/src/app (or the packaged template when using an external URL without PROJECT_DIR) against lib/routes.mjs. A missing, extra or duplicate route, an empty inventory or a dynamic route without a mapping stops the suite. For an external server set PROJECT_DIR to the corresponding local application when available. Run from the plugin tree so the shared scripts directory is accessible.
 
 The invoice regression suite checks cleared date segments and recovery, browser PDF before committing a price, the Print action, Unicode clipboard data and the upper monetary bound on both invoice pages.
+
+## Focused projects
+
+Run the following command after installing the browsers and stopping other dev servers for this app.
+
+```sh
+ADMIN_BROWSERS=all ADMIN_TEST_SHOWCASE=1 node scripts/components.mjs /path/to/app /path/to/new-results
+```
+
+The runner starts a local dev server. It checks Chromium, Firefox and WebKit in light and dark themes at 390, 768 and 1440 px. Leave ADMIN_BROWSERS unset for Chromium only. Use ADMIN_TEST_SHOWCASE=1 on a clean generated fixture for additional interaction checks. Example controls should have unique accessible names. The report includes runtime errors, serious and critical axe findings, overflow and screenshot differences. Supply a separate clean baseline folder as a third path to compare PNGs, including added and removed states. Keep browser versions, device scale and fonts consistent.
+
+### Require application examples
+Set `ADMIN_REQUIRE_CUSTOM=1` to require at least one custom example or `ADMIN_REQUIRED_PREVIEWS=order-count,order-count.empty` to require specific keys. A built-in showcase never satisfies either requirement. The report lists customExamples, libraryExamples, required and compared separately. In doctor.5 projects the initial sync also refuses missing CLI-generated examples before launching a server.
+
+### Component run status
+
+Check the exit code and `run.json`. A successful run has status `passed`, ok true, and a total matching the length of `report.json`. Every row has the same runId as the status file. A new run resets the array before checking the registry or required previews. A preflight failure records status `failed` and an error, even with zero rows. Treat `running` as incomplete. Use a separate output directory for each concurrent job and keep the baseline separate.
+
+
+### Comparing component images in doctor.5
+
+Capture a fresh baseline with this build. A comparison requires a successful run.json and a complete matching report.json. The runner checks the screenshot inventory and SHA-256 hashes before starting a browser. Unlisted files in a reused folder remain untouched and do not count as removed examples. Use a new folder for each concurrent job.
+
+With `ADMIN_PIXEL_TOLERANCE=1` (default), an image of unchanged dimensions may differ by at most one unit per RGBA channel on at most 0.01% of pixels. Differences are recorded with their count, maximum channel delta, bounds and acceptance decision. Added, removed or resized images fail. Set `ADMIN_PIXEL_TOLERANCE=0` for byte-for-byte comparison. A comparison failure requires inspection before you capture a replacement baseline.

@@ -14,6 +14,8 @@ import {
 } from '@/lib/format'
 import { groupMessagesByDay, type ChatMessage } from '@/services/chats'
 
+const greek = localeConfig.displayLocale === 'el-GR'
+
 const original = localeConfig.timeZone
 
 function useZone(timeZone: string) {
@@ -66,25 +68,37 @@ describe('"Today" follows the time zone in the locale config', () => {
     expect(today(new Date('2026-12-28T04:00:00Z'))).toBe('2026-12-27')
     expect(labels('2026-12-28T04:00:00Z')).toEqual(['Today: late-27,later-27,early-28'])
     expect(labels('2026-12-28T06:00:00Z')).toEqual(['Yesterday: late-27,later-27,early-28'])
-    expect(labels('2026-12-30T06:00:00Z')).toEqual(['December 27, 2026: late-27,later-27,early-28'])
+    expect(labels('2026-12-30T06:00:00Z')).toEqual([
+      greek
+        ? '27 Δεκεμβρίου 2026: late-27,later-27,early-28'
+        : 'December 27, 2026: late-27,later-27,early-28',
+    ])
   })
 
   it('list stamps show the time for today and the date otherwise, in that zone', () => {
     useZone('Europe/Athens')
-    expect(formatMessageStamp('2026-12-27T23:30:00Z', '2026-12-28')).toBe('1:30 AM')
-    expect(formatMessageStamp('2026-12-27T21:30:00Z', '2026-12-28')).toBe('12/27/26')
+    expect(formatMessageStamp('2026-12-27T23:30:00Z', '2026-12-28')).toBe(
+      greek ? '1:30 π.μ.' : '1:30 AM',
+    )
+    expect(formatMessageStamp('2026-12-27T21:30:00Z', '2026-12-28')).toBe(
+      greek ? '27/12/26' : '12/27/26',
+    )
     useZone('UTC')
-    expect(formatMessageStamp('2026-12-27T23:30:00Z', '2026-12-28')).toBe('12/27/26')
+    expect(formatMessageStamp('2026-12-27T23:30:00Z', '2026-12-28')).toBe(
+      greek ? '27/12/26' : '12/27/26',
+    )
   })
 
   it('instants move with the zone; calendar days and clock times never do', () => {
     useZone('America/New_York')
-    expect(formatDateTime('2026-12-28T03:30:00Z')).toBe('Dec 27, 2026, 10:30 PM')
-    expect(formatTime('2026-12-28T03:30:00Z')).toBe('10:30 PM')
-    expect(formatTimeZoneName('2026-12-28T03:30:00Z')).toBe('EST')
-    expect(formatDate('2026-12-28')).toBe('Dec 28, 2026')
+    expect(formatDateTime('2026-12-28T03:30:00Z')).toBe(
+      greek ? '27 Δεκ 2026, 10:30 μ.μ.' : 'Dec 27, 2026, 10:30 PM',
+    )
+    expect(formatTime('2026-12-28T03:30:00Z')).toBe(greek ? '10:30 μ.μ.' : '10:30 PM')
+    expect(formatTimeZoneName('2026-12-28T03:30:00Z')).toBe(greek ? 'GMT-5' : 'EST')
+    expect(formatDate('2026-12-28')).toBe(greek ? '28 Δεκ 2026' : 'Dec 28, 2026')
     expect(calendarDay('2026-12-28')).toBe('2026-12-28')
-    expect(formatClockTime('09:30')).toBe('9:30 AM')
+    expect(formatClockTime('09:30')).toBe(greek ? '9:30 π.μ.' : '9:30 AM')
     useZone('UTC')
     expect(formatTimeZoneName('2026-12-28T03:30:00Z')).toBe('UTC')
   })

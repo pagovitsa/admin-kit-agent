@@ -1,5 +1,6 @@
 'use client'
 
+import { uiText } from '@/config/messages'
 import { SunMoon } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { useSyncExternalStore } from 'react'
@@ -25,10 +26,10 @@ export function ThemeToggle() {
   )
   const isDark = resolvedTheme === 'dark'
   const label = !hydrated
-    ? 'Switch theme'
+    ? uiText('Switch theme')
     : isDark
-      ? 'Switch to light theme'
-      : 'Switch to dark theme'
+      ? uiText('Switch to light theme')
+      : uiText('Switch to dark theme')
 
   return (
     <IconButton

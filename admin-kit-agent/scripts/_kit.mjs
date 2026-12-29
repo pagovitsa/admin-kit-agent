@@ -7,15 +7,8 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
-// SemVer 2.0.0. Only build identifiers may consist of zero-padded digits.
-const numeric = '(?:0|[1-9][0-9]*)'
-const prerelease = '(?:' + numeric + '|[0-9]*[A-Za-z-][A-Za-z0-9-]*)'
-const build = '[A-Za-z0-9-]+'
-export const SEMVER = new RegExp(
-  '^' + [numeric, numeric, numeric].join('\\.') +
-  '(?:-' + prerelease + '(?:\\.' + prerelease + ')*)?' +
-  '(?:\\+' + build + '(?:\\.' + build + ')*)?$',
-)
+import { validVersion } from './starter/semver.mjs'
+export { SEMVER } from './starter/semver.mjs'
 
 /** `{ root, version }` when `dir` is the root of an Admin Kit project, otherwise null. */
 export function readKit(dir) {
@@ -23,7 +16,7 @@ export function readKit(dir) {
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
     const marker = pkg?.adminKit
     if (typeof marker !== 'object' || marker === null) return null
-    if (typeof marker.version !== 'string' || !SEMVER.test(marker.version)) return null
+    if (!validVersion(marker.version)) return null
     return { root: dir, version: marker.version }
   } catch {
     return null

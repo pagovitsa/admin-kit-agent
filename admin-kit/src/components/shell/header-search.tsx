@@ -1,5 +1,6 @@
 'use client'
 
+import { uiText } from '@/config/messages'
 import { Search } from 'lucide-react'
 import { useEffect, useId, useState, type ComponentProps } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
@@ -80,7 +81,7 @@ export function HeaderSearch() {
             className="size-5 shrink-0 text-icon-subtle"
           />
           <span className="min-w-0 flex-1 truncate text-fg-subtle">
-            <span id={labelId}>Search pages</span>
+            <span id={labelId}>{uiText('Search pages')}</span>
             <span aria-hidden="true">…</span>
           </span>
         </AriaButton>
@@ -92,7 +93,7 @@ export function HeaderSearch() {
         </Kbd>
       </div>
       <IconButton
-        aria-label="Search pages"
+        aria-label={uiText('Search pages')}
         render={renderSearchTrigger}
         variant="secondary"
         size="lg"
@@ -105,8 +106,8 @@ export function HeaderSearch() {
         open={open}
         onOpenChange={setOpen}
         groups={paletteGroups}
-        label="Search pages"
-        placeholder="Search pages…"
+        label={uiText('Search pages')}
+        placeholder={uiText('Search pages…')}
       />
     </>
   )

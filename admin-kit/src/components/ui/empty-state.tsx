@@ -1,3 +1,4 @@
+import { uiText } from '@/config/messages'
 import { CircleAlert, RotateCw } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 
@@ -64,11 +65,11 @@ export interface ErrorStateProps extends Omit<ComponentProps<'div'>, 'title' | '
 
 /** Failure placeholder for a widget, announced as an alert. Rendered from client components when `onRetry` is used. */
 export function ErrorState({
-  title = 'Something went wrong',
-  message = 'The data could not be loaded. Check your connection and try again.',
+  title = uiText('Something went wrong'),
+  message = uiText('The data could not be loaded. Check your connection and try again.'),
   onRetry,
   isRetrying = false,
-  retryLabel = 'Retry',
+  retryLabel = uiText('Retry'),
   titleAs: Title = 'h3',
   className,
   ...props
