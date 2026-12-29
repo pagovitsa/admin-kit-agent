@@ -14,7 +14,7 @@ It contains two things:
    - `routes.spec.mjs`: all 57 routes × {375, 1280} × {light, dark} = 228 loads.
    - `regression.spec.mjs`: tests named by the finding ids of the 0.2.0 audit
      (Κ1, Σ1, Σ2, Σ7, Σ8, Μ4, Μ5, Μ8).
-   - `engines.spec.mjs` runs 58 tests per additional browser. Firefox uses the desktop viewport and WebKit uses mobile. Both check session hydration at both widths and both invoice editors.
+   - `engines.spec.mjs` runs 59 tests per additional browser. Firefox defaults to desktop and WebKit to mobile. Both check session hydration at both widths, both invoice editors and a mobile invoice with scripts deliberately held back until the initial form is checked.
    - `functional/`: the functional flows of the audit (kanban, calendar, tables,
      chats and email, invoices, authentication, file manager, dashboards, shell).
 

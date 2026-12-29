@@ -1,7 +1,7 @@
 'use client'
 
 import { Printer, RotateCcw } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 
 import { Button } from '@/components/ui/button'
 import type { NumberInputError } from '@/lib/number-input'
@@ -18,6 +18,10 @@ import { InvoiceTypeSwitch } from './invoice-type-switch'
 
 const BLOCKED_NOTICE_ID = 'invoice-blocked-notice'
 
+function subscribeToNothing() {
+  return () => {}
+}
+
 /**
  * Invoice builder shared by the payment and business pages: the form on the left edits a draft,
  * the preview on the right renders it. Printing outputs the preview only (see `print.css`).
@@ -26,6 +30,12 @@ const BLOCKED_NOTICE_ID = 'invoice-blocked-notice'
  * does not say what the form says can never reach paper.
  */
 export function InvoiceBuilder({ template }: { template: InvoiceTemplate }) {
+  // Server-rendered inputs would accept and then lose edits before the handlers attach.
+  const ready = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  )
   const [draft, setDraft] = useState<InvoiceDraft>(template.draft)
   const [formVersion, setFormVersion] = useState(0)
   const [refusedInputs, setRefusedInputs] = useState<Readonly<Record<string, string>>>({})
@@ -66,7 +76,7 @@ export function InvoiceBuilder({ template }: { template: InvoiceTemplate }) {
   }
 
   function print() {
-    if (isBlocked) return
+    if (!ready || isBlocked) return
     window.print()
   }
 
@@ -75,13 +85,13 @@ export function InvoiceBuilder({ template }: { template: InvoiceTemplate }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <InvoiceTypeSwitch current={template.kind} />
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="secondary" onPress={reset}>
+          <Button variant="secondary" onPress={reset} isDisabled={!ready}>
             <RotateCcw aria-hidden="true" strokeWidth={1.5} />
             Reset
           </Button>
           <Button
             onPress={print}
-            isDisabled={isBlocked}
+            isDisabled={!ready || isBlocked}
             aria-describedby={isBlocked ? BLOCKED_NOTICE_ID : undefined}
           >
             <Printer aria-hidden="true" strokeWidth={1.5} />
@@ -92,6 +102,7 @@ export function InvoiceBuilder({ template }: { template: InvoiceTemplate }) {
       <div data-invoice-editor="" className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         <InvoiceForm
           key={formVersion}
+          ready={ready}
           incompleteDates={incompleteDates}
           onIncompleteDate={(field, incomplete) =>
             setIncompleteDates((previous) =>

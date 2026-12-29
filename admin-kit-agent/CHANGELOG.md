@@ -9,6 +9,7 @@
 - Protect namespaces and additional declarations after generic types. With dependencies installed, edit compares public TypeScript symbols and checks syntax in memory before writing. The external Doctor still requires no installation.
 - Accept namespace-qualified props in generics. Catch type-only imports used as values, missing types, JSX elements exported in place of preview functions and missing members in destructured dynamic imports.
 - Check active imports of locale, messages, providers, shell and example modules. Identify missing stock assets by filename without changing custom artwork.
+- Keep invoice inputs, Reset and Print inactive until the form can handle changes. Exercise delayed JavaScript in WebKit and Firefox.
 - Share chart loading markup while preserving the curves. Test the reference application and plugin on Node 20 and 24, including a production widget check and the browser suites on Node 24.
 - Follow the marketplace migration steps in the README. Check both the plugin version and the Doctor build after an upgrade. Existing projects keep their local scripts.
 
