@@ -294,7 +294,7 @@ export function previewIssues(source, entry) {
   function typeProblem(name, reason) {
     issues.push({
       code: 'PREVIEW_TYPE_IMPORT',
-      fix: name + ' ' + reason + ' in ' + entry.path + '.',
+      fix: name + ' ' + reason + '. Import it as a value in this preview or use it only as a type.',
     })
   }
   for (const { kind, path, bindings } of declarations(t)) {

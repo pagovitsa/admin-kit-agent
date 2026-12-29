@@ -5,6 +5,7 @@
 ### Project Doctor · doctor.6
 
 - Stop rename before a saved widget disappears when an import path uses a TypeScript assertion, parentheses or `satisfies`. Include the source location in the dry run.
+- Fix the TypeScript language service host on case-sensitive file systems, including Linux runners.
 - Protect namespaces and additional declarations after generic types. With dependencies installed, edit compares public TypeScript symbols and checks syntax in memory before writing. The external Doctor still requires no installation.
 - Accept namespace-qualified props in generics. Catch type-only imports used as values, missing types, JSX elements exported in place of preview functions and missing members in destructured dynamic imports.
 - Check active imports of locale, messages, providers, shell and example modules. Identify missing stock assets by filename without changing custom artwork.

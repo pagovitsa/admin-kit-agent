@@ -90,7 +90,10 @@ test('renaming a component preserves a saved widget key and previews the binding
 }, 60000)
 
 test('compiler checks exports and syntax in memory before a component edit', () => {
-  const { checkEdit } = createRequire(import.meta.url)('../scripts/rename.mjs')
+  const local = createRequire(import.meta.url)
+  const { checkEdit } = local('../scripts/rename.mjs')
+  const { sys } = local('typescript')
+  const sensitivity = sys.useCaseSensitiveFileNames
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'admin-edit-')))
   try {
     const file = join(root, 'card.ts')
@@ -108,9 +111,13 @@ test('compiler checks exports and syntax in memory before a component edit', () 
     expect(() => validate(before.replace(', formatQty', '\nconst formatQty'))).toThrow('formatQty')
     expect(() => validate(before.replace('export namespace', 'namespace'))).toThrow('Formatter')
     expect(() => validate(before.replace('return 57', 'return ('))).toThrow('No changes written')
-    validate(before.replace('return 57', 'return 59'))
+    for (const mode of [true, false]) {
+      sys.useCaseSensitiveFileNames = mode
+      validate(before.replace('return 57', 'return 59'))
+    }
     expect(readFileSync(file, 'utf8')).toBe(before)
   } finally {
+    sys.useCaseSensitiveFileNames = sensitivity
     rmSync(root, { recursive: true, force: true })
   }
 })

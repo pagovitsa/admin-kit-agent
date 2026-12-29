@@ -117,6 +117,8 @@ function projectService(root) {
   const snapshots = new Map()
   const host = {
     ...ts.sys,
+    // System stores a boolean. LanguageServiceHost expects a callback on all platforms.
+    useCaseSensitiveFileNames: () => ts.sys.useCaseSensitiveFileNames,
     getCompilationSettings: () => parsed.options,
     getScriptFileNames: () => parsed.fileNames,
     getScriptVersion: (path) => (staged.has(path) ? '1' : '0'),
