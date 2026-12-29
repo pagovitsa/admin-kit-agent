@@ -1,6 +1,9 @@
 'use client'
 
-import { Command } from 'cmdk'
+import { uiText } from '@/config/messages'
+import { localeConfig } from '@/config/locale'
+import { searchText } from '@/lib/search-text'
+import { Command, defaultFilter } from 'cmdk'
 import { ArrowDown, ArrowUp, CornerDownLeft, Search } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState, type ComponentProps, type ReactNode } from 'react'
@@ -58,6 +61,15 @@ interface CommandPaletteContentProps {
   onSelectItem: (item: CommandPaletteItem) => void
 }
 
+// Keep cmdk's fuzzy ranking, including matches on route IDs and synonyms.
+const { interfaceLocale } = localeConfig
+const normalize = (value: string) => searchText(value, interfaceLocale)
+const filter: typeof defaultFilter =
+  interfaceLocale.split('-')[0] === 'el'
+    ? (id, query, keywords) =>
+        defaultFilter(normalize(id), normalize(query), keywords?.map(normalize))
+    : defaultFilter
+
 function CommandPaletteContent({
   groups,
   label,
@@ -67,7 +79,7 @@ function CommandPaletteContent({
   const [query, setQuery] = useState('')
 
   return (
-    <Command label={label} loop className="flex min-h-0 flex-1 flex-col">
+    <Command label={label} filter={filter} loop className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center gap-3 border-b border-line px-4 transition-[border-color] duration-150 focus-within:border-brand">
         <Search aria-hidden="true" strokeWidth={1.5} className="size-5 shrink-0 text-icon-subtle" />
         <Command.Input
@@ -81,8 +93,11 @@ function CommandPaletteContent({
 
       <Command.List className="max-h-[min(22rem,50vh)] scroll-py-1.5 scrollbar-thin overflow-y-auto overscroll-contain p-1.5">
         <Command.Empty className="px-3 py-10 text-center text-sm leading-5 text-fg-subtle">
-          <p className="font-medium text-fg">No results{query ? ` for “${query}”` : ''}</p>
-          <p className="mt-1">Check the spelling or try a shorter search.</p>
+          <p className="font-medium text-fg">
+            {uiText('No results')}
+            {query ? ` ${uiText('for')} “${query}”` : ''}
+          </p>
+          <p className="mt-1">{uiText('Check the spelling or try a shorter search.')}</p>
         </Command.Empty>
 
         {groups.map((group) => (
@@ -118,24 +133,24 @@ function CommandPaletteContent({
         <span className="flex items-center gap-1.5">
           <Kbd>
             <ArrowUp aria-hidden="true" strokeWidth={1.5} />
-            <span className="sr-only">Up arrow</span>
+            <span className="sr-only">{uiText('Up arrow')}</span>
           </Kbd>
           <Kbd>
             <ArrowDown aria-hidden="true" strokeWidth={1.5} />
-            <span className="sr-only">Down arrow</span>
+            <span className="sr-only">{uiText('Down arrow')}</span>
           </Kbd>
-          to navigate
+          {uiText('to navigate')}
         </span>
         <span className="flex items-center gap-1.5">
           <Kbd>
             <CornerDownLeft aria-hidden="true" strokeWidth={1.5} />
             <span className="sr-only">Enter</span>
           </Kbd>
-          to select
+          {uiText('to select')}
         </span>
         <span className="flex items-center gap-1.5">
           <Kbd>Esc</Kbd>
-          to close
+          {uiText('to close')}
         </span>
       </div>
     </Command>

@@ -1,3 +1,4 @@
+import { uiText } from '@/config/messages'
 import Link from 'next/link'
 
 import { Logo } from './logo'
@@ -29,7 +30,7 @@ export function Sidebar() {
       </div>
       <nav
         id={NAV_ID}
-        aria-label="Main"
+        aria-label={uiText('Main')}
         className="mt-7 min-h-0 flex-1 scrollbar-thin overflow-x-hidden overflow-y-auto pb-6 group-data-[sidebar=collapsed]/shell:mt-5"
       >
         <SidebarNav className="w-[270px] px-4 group-data-[sidebar=collapsed]/shell:hidden" />

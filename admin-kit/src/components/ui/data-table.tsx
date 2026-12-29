@@ -6,6 +6,7 @@
 // the component and the helpers receiving mutable TanStack objects.
 'use no memo'
 
+import { uiText } from '@/config/messages'
 import {
   flexRender,
   getCoreRowModel,
@@ -14,6 +15,7 @@ import {
   getSortedRowModel,
   useReactTable,
   type ColumnDef,
+  type FilterFn,
   type Header,
   type PaginationState,
   type Row,
@@ -107,7 +109,7 @@ function SelectAllCell<TData>({ table }: { table: TableInstance<TData> }) {
   return (
     <TableHead className={SELECTION_CELL}>
       <Checkbox
-        aria-label="Select all rows on this page"
+        aria-label={uiText('Select all rows on this page')}
         isSelected={allSelected}
         isIndeterminate={!allSelected && table.getIsSomePageRowsSelected()}
         onChange={(isSelected: boolean) => table.toggleAllPageRowsSelected(isSelected)}
@@ -199,6 +201,8 @@ export interface DataTableProps<TData, TValue = unknown> {
   emptyState?: ReactNode
   /** Search text applied across all columns. Own the input outside and pass its value. */
   globalFilter?: string
+  /** Optional matching for localized display values. Sorting keeps the raw accessor. */
+  globalFilterFn?: FilterFn<TData>
   /** `multiple` adds a checkbox column with select-all for the current page. */
   selection?: 'none' | 'multiple'
   /** Controlled selection, keyed by row id. Leave out to let the table own it. */
@@ -227,6 +231,7 @@ export function DataTable<TData, TValue = unknown>({
   onRetry,
   emptyState,
   globalFilter,
+  globalFilterFn,
   selection = 'none',
   rowSelection,
   onRowSelectionChange,
@@ -241,12 +246,14 @@ export function DataTable<TData, TValue = unknown>({
   const [internalSelection, setInternalSelection] = useState<RowSelectionState>({})
   const selectedState = rowSelection ?? internalSelection
   const selectable = selection === 'multiple'
+  const query = globalFilter?.trim() ?? ''
 
   // eslint-disable-next-line react-hooks/incompatible-library -- TanStack v8 requires the file-level compiler opt-out above.
   const table = useReactTable({
     data,
     columns,
-    state: { sorting, pagination, rowSelection: selectedState, globalFilter: globalFilter ?? '' },
+    state: { sorting, pagination, rowSelection: selectedState, globalFilter: query },
+    globalFilterFn: globalFilterFn ?? 'auto',
     enableRowSelection: selectable,
     getRowId,
     onSortingChange: setSorting,
@@ -270,7 +277,6 @@ export function DataTable<TData, TValue = unknown>({
   const firstRow = pagination.pageIndex * pagination.pageSize + 1
   const lastRow = Math.min(totalRows, firstRow + rows.length - 1)
   const isReady = status === 'ready'
-  const query = globalFilter?.trim() ?? ''
 
   let body: ReactNode
   if (status === 'loading') {
@@ -297,11 +303,11 @@ export function DataTable<TData, TValue = unknown>({
             <EmptyState
               titleAs="p"
               icon={<SearchX strokeWidth={1.5} />}
-              title={query ? 'No matching results' : 'Nothing to show yet'}
+              title={query ? uiText('No matching results') : uiText('Nothing to show yet')}
               description={
                 query
-                  ? `Nothing matches “${query}”. Check the spelling or try a shorter search.`
-                  : 'Rows will appear here once there is data.'
+                  ? `${uiText('Nothing matches')} “${query}”. ${uiText('Check the spelling or try a shorter search.')}`
+                  : uiText('Rows will appear here once there is data.')
               }
             />
           )}
@@ -323,7 +329,7 @@ export function DataTable<TData, TValue = unknown>({
     <div data-slot="data-table" className={cn('min-w-0', className)}>
       {status === 'loading' ? (
         <p role="status" className="sr-only">
-          Loading {caption}…
+          {uiText('Loading')} {caption}…
         </p>
       ) : null}
       <TableContainer>
@@ -346,11 +352,12 @@ export function DataTable<TData, TValue = unknown>({
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line-subtle px-6 py-3">
           <p aria-live="polite" className="text-sm leading-5 text-fg-subtle tabular-nums">
             {selectedCount > 0 ? `${formatNumber(selectedCount)} selected · ` : null}
-            {formatNumber(firstRow)}–{formatNumber(lastRow)} of {formatNumber(totalRows)}
+            {formatNumber(firstRow)}–{formatNumber(lastRow)} {uiText('of')}{' '}
+            {formatNumber(totalRows)}
           </p>
           {totalPages > 1 ? (
             <Pagination
-              aria-label={`${caption} pages`}
+              aria-label={`${caption} ${uiText('pages')}`}
               page={pagination.pageIndex + 1}
               totalPages={totalPages}
               onPageChange={(page: number) => table.setPageIndex(page - 1)}

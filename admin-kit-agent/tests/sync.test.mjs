@@ -284,7 +284,7 @@ test('verify.mjs with a working project checks template and skills against it', 
 
 test('the scripts and hooks contain no absolute path of a particular machine', () => {
   for (const dir of ['scripts', 'hooks', 'bin']) {
-    for (const name of readdirSync(join(pkgRoot, dir))) {
+    for (const name of listTree(join(pkgRoot, dir))) {
       const text = readFileSync(join(pkgRoot, dir, name), 'utf8')
       assert.doesNotMatch(text, /\/Users\/|\/home\/[a-z]|[A-Z]:\\\\Users/, `${dir}/${name}`)
     }

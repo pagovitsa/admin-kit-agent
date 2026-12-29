@@ -1,8 +1,37 @@
-# Admin Kit Agent 0.3.3 · bcoders
+# Admin Kit Agent 0.5.0 · bcoders
 
-Εργαλείο ανοιχτού κώδικα της bcoders για δημιουργία και επέκταση εφαρμογών Next.js 16, React 19, React Aria και Tailwind CSS 4. Το template περιέχει 54 σελίδες, 7 από αυτές dashboards, και 3 ανακατευθύνσεις. Το plugin έχει 8 skills, 2 agents, μία εντολή αρχικοποίησης και 3 hooks.
+Εργαλείο ανοιχτού κώδικα της bcoders για δημιουργία και επέκταση εφαρμογών Next.js 16, React 19, React Aria και Tailwind CSS 4. Το template περιέχει 54 σελίδες, 7 από αυτές dashboards, και 3 ανακατευθύνσεις. Το plugin έχει 9 skills, 2 agents, μία εντολή αρχικοποίησης και 3 hooks.
 
 **Οι οθόνες σύνδεσης, εγγραφής, επαναφοράς και OTP είναι demo.** Δεν ταυτοποιούν χρήστες. Κάθε σελίδα είναι διαθέσιμη χωρίς συνεδρία. Τα δεδομένα, οι προσκλήσεις, τα μηνύματα και οι μεταφορτώσεις προσομοιώνουν ροές UI. Για πραγματική εφαρμογή χρειάζονται backend, αυθεντικοποίηση και έλεγχοι δικαιωμάτων στον server.
+
+## Από άδειο φάκελο σε admin
+
+Με Node 24, npm και το κατάλληλο CLI στο PATH, τρέξτε την πρώτη εντολή μία φορά από τη ρίζα του repo. Κρατήστε τον φάκελο που δημιουργεί. Εκτελέστε τις εντολές για το εργαλείο σας και ανοίξτε νέα συνεδρία σε άδειο φάκελο.
+
+```sh
+node admin-kit-agent/scripts/prepare-marketplace.mjs ../bcoders-0.5.0 --both
+# Codex
+codex plugin marketplace add "$PWD/../bcoders-0.5.0"
+codex plugin add admin-kit@bcoders
+# Claude Code
+claude plugin install admin-kit --marketplace "$PWD/../bcoders-0.5.0/admin-kit-agent"
+```
+
+1. «Με το admin-kit και το admin-builder φτιάξε admin ξενοδοχείου με Overview, Bookings και Rooms. Βάλε δείγματα με Guest και Status.»
+2. Ανοίξτε τον φάκελο της εφαρμογής. «Πρόσθεσε στο Bookings το component BookingFilter με φίλτρο κατάστασης και μετρητή αποτελεσμάτων.»
+3. «Στο ίδιο component βάλε Reset που καθαρίζει και την αναζήτηση. Άλλαξε το όνομα σε Aster Suites και το θέμα σε ocean. Κράτησε τα δεδομένα.»
+
+Το [admin-builder](skills/admin-builder/SKILL.md) περιλαμβάνει παράδειγμα JSON για το `node admin-kit-agent/scripts/scaffold.mjs my-admin --brief brief.json`. Στη νέα εφαρμογή τρέξτε `npm ci`, `npm run format` και `npm run check`. Πριν από αλλαγές τρέξτε `npm run admin -- inspect`. Οι πίνακες διαβάζουν τοπικά δείγματα ή λίστες JSON μέσω GET από /api της ίδιας εφαρμογής. Η μόνιμη αποθήκευση απαιτεί backend. Χωρίς --brief δημιουργείται η πλήρης συλλογή παραδειγμάτων.
+
+## Συλλογή UI
+
+Το /component-preview στα νέα focused projects περιλαμβάνει διαδραστικά παραδείγματα για φόρμες, μενού, μηνύματα και διαχείριση κρατήσεων. Οι υλοποιήσεις ακολουθούν τις συμβάσεις του Admin Kit με React Aria. Για δεύτερο σενάριο ενός component χρησιμοποιήστε `npm run admin -- example StayCounter maximum` και επεξεργαστείτε το .maximum.preview.tsx. Για έλεγχο και στους τρεις browsers δείτε το [QA](qa/README.md).
+
+## Custom components στην 0.5.0
+
+Στα νέα focused projects δώστε διαδοχικά prompts όπως «Φτιάξε μετρητή διανυκτερεύσεων με όρια 1–7 στην Overview» και «Πρόσθεσε Reset και συνολικό κόστος 85 € ανά βράδυ». Η εντολή `npm run admin -- registry` εμφανίζει τα διαθέσιμα αρχεία. Με `npm run preview` ανοίξτε το /component-preview στον τοπικό server. Τα παραδείγματα βρίσκονται δίπλα στα custom components σε αρχεία .preview.tsx.
+
+Χρησιμοποιήστε `npm run admin -- design round compact sans` για αλλαγές στο design system και `npm run admin -- remember reset-label "Reset stay"` για προτιμήσεις που διατηρούνται στο admin-memory.json. Μην αποθηκεύετε προσωπικά δεδομένα ή κωδικούς. Το `npm run check` ελέγχει τον κώδικα. Ο οπτικός έλεγχος εκτελείται χωριστά με `node qa/scripts/components.mjs /path/to/app /path/to/images` από τον φάκελο του plugin, με εγκατεστημένα τα εργαλεία QA και Chromium. Προαιρετικά δώστε ως τελευταίο όρισμα ξεχωριστό φάκελο εικόνων αναφοράς.
 
 ## Δημιουργία εφαρμογής
 
@@ -26,8 +55,8 @@ npm run dev
 
 ```sh
 claude --plugin-dir /path/to/admin-kit-agent
-node admin-kit-agent/scripts/prepare-marketplace.mjs ../admin-kit-marketplace-0.3.3
-claude plugin install admin-kit --marketplace "$PWD/../admin-kit-marketplace-0.3.3"
+node admin-kit-agent/scripts/prepare-marketplace.mjs ../admin-kit-marketplace-0.5.0
+claude plugin install admin-kit --marketplace "$PWD/../admin-kit-marketplace-0.5.0"
 ```
 
 Στο Claude Code η εντολή είναι `/admin-kit:init my-admin`. Το `admin-kit-builder` επεκτείνει το kit και το `accessibility-tester` κάνει review. Το `mcp.example.json` είναι προαιρετικό και δεν ενεργοποιείται αυτόματα.
@@ -39,7 +68,7 @@ claude plugin install admin-kit --marketplace "$PWD/../admin-kit-marketplace-0.3
 - Το PostToolUse σε Edit/Write χρησιμοποιεί τους τοπικούς Prettier για ts, tsx, mts, cts, js, jsx, mjs, cjs, css, json και md και ESLint και Oxlint για τον κώδικα JS/TS. Το Stop ελέγχει TypeScript στα αναγνωρισμένα projects της συνεδρίας και το τρέχον kit. Τα χρονικά όρια περιλαμβάνουν όλα τα εργαλεία κάθε hook.
 - Για τη γλώσσα, το νόμισμα, τις δεκαδικές συμβάσεις και τη ζώνη ώρας χρησιμοποιήστε src/config/locale.ts. Αμφίσημη εισαγωγή ποσού απαιτεί διόρθωση. Στο src/config/navigation.ts δηλώστε κάθε νέα σελίδα στο navigation ή αιτιολογήστε την εξαίρεσή της στο unlistedRoutes.
 
-## Έλεγχοι τιμολογίων και κάλυψης στην 0.3.3
+## Έλεγχοι τιμολογίων και κάλυψης στην 0.5.0
 
 Στα ποσά, τις ποσότητες και τα ποσοστά του τιμολογίου γράψτε ρητά 0 για μηδενική τιμή. Κενά πεδία, σκέτα σύμβολα ή κωδικοί νομίσματος και αόρατα σημάδια ανάμεσα σε ψηφία απαιτούν διόρθωση.
 
@@ -63,7 +92,7 @@ node scripts/verify.mjs --strict --require-source
 
 ## Διαδικασία έκδοσης
 
-Διατηρήστε κοινή έκδοση στο .claude-plugin/plugin.json, στο ../admin-kit/package.json (version και adminKit.version), στο qa/package.json, στις δύο αντίστοιχες εγγραφές κάθε package-lock.json και στην πρώτη έκδοση του CHANGELOG.md. Ενημερώστε το README, τρέξτε συγχρονισμό και ελέγξτε με node scripts/check-version.mjs.
+Διατηρήστε κοινή έκδοση στα .codex-plugin/plugin.json και .claude-plugin/plugin.json, στο ../admin-kit/package.json (version και adminKit.version), στο qa/package.json, στις δύο αντίστοιχες εγγραφές κάθε package-lock.json και στην πρώτη έκδοση του CHANGELOG.md. Ενημερώστε το README, τρέξτε συγχρονισμό και ελέγξτε με node scripts/check-version.mjs.
 
 Οι έλεγχοι έκδοσης χρειάζονται περιβάλλον POSIX με zip, unzip και ξεχωριστά Node 20.19 και 24 με npm. Η έκδοση παράγεται ως υποψήφιο αρχείο και εγκρίνεται μετά τον έλεγχο του ίδιου του ZIP.
 
@@ -79,3 +108,33 @@ NODE20=/path/to/node20/bin/node NODE24=/path/to/node24/bin/node node scripts/che
 ## Διανομή
 
 Ο κώδικας της bcoders διατίθεται με [MIT](LICENSE). Μπορείτε να τον χρησιμοποιήσετε, να τον τροποποιήσετε και να τον διανείμετε, και σε εμπορικά έργα, διατηρώντας τη δήλωση πνευματικών δικαιωμάτων και τους όρους της άδειας. Οι [όροι τρίτων](THIRD-PARTY-NOTICES.md) παραμένουν σε ισχύ.
+
+## Project Doctor · build doctor.5
+
+Σε νέο focused project τρέξτε `npm run --silent doctor`. Για προηγούμενη εγκατάσταση ή για τη συλλογή αναφοράς δώστε από τη ρίζα του repo `node admin-kit-agent/scripts/doctor.mjs /path/to/project`. Η εξωτερική εντολή διαβάζει τα αρχεία χωρίς να εκτελεί κώδικα του project. Η διάγνωση επιστρέφει JSON. Ο κωδικός 1 δηλώνει σφάλματα, ενώ οι προειδοποιήσεις μόνες τους επιστρέφουν 0.
+
+Ελέγχονται το build και οι διαθέσιμες λειτουργίες. Σε focused projects ελέγχονται επίσης η αντιστοίχιση σελίδων και ρυθμίσεων, η μνήμη και τα παραδείγματα. Η εντολή δεν τροποποιεί αρχεία. Για παλιό ευρετήριο προεπισκοπήσεων ελέγξτε πρώτα τα παραδείγματα, μετά τρέξτε `npm run admin -- sync` και επαναλάβετε τον έλεγχο. Οι εγγραφές του CLI περιμένουν έως 15 δευτερόλεπτα για το .admin-kit.lock. Μετά από βίαιο τερματισμό ελέγξτε το PID και βεβαιωθείτε ότι δεν υπάρχει ενεργή εγγραφή πριν αφαιρέσετε κλείδωμα που έχει μείνει. Για το νέο visual QA δημιουργήστε νέα βάση εικόνων σε διαφορετικό φάκελο.
+
+### Ελληνική εφαρμογή και συντήρηση
+Στο brief ορίστε `"locale":"el"` για ελληνική πλοήγηση, αναζήτηση, πίνακες, αριθμούς και ημερομηνίες. Το `en` είναι η προεπιλογή. Επιλέξτε χωριστά νόμισμα και ζώνη ώρας στο src/config/locale.ts. Δώστε εσείς τα ονόματα και τα δείγματα της επιχείρησης στη γλώσσα που θέλετε.
+
+Για μετονομασία ενός named export τρέξτε πρώτα `npm run admin -- rename OrderCount OrdersTotal --dry-run` και μετά την ίδια εντολή χωρίς το τελευταίο όρισμα. Απαιτείται npm ci. Το TypeScript ελέγχει τις αλλαγές πριν από την εγγραφή. Διατηρούνται τα ονόματα των αρχείων και των previews. Ελέγξτε τη λίστα αρχείων και ολοκληρώστε με format και check. Για αναίρεση της μετονομασίας αντιστρέψτε τα ονόματα. Τα ονόματα που είναι απλό κείμενο μένουν ίδια.
+
+Το admin-previews.json καταγράφει τα παραδείγματα που δημιουργεί το CLI. Το sync σταματά αν κάποιο λείπει. Αφαιρέστε τη σχετική εγγραφή μόνο για σκόπιμη κατάργηση. Για έλεγχο παλιού project χρησιμοποιήστε το εξωτερικό Doctor. Τα παλιότερα projects δεν αποκτούν αυτόματα τις νέες εντολές.
+
+Τα πεδία στο brief δέχονται προαιρετικά `"type":"number"` για ποσά και `"type":"text"` για κωδικούς όπως το «0012». Ο ίδιος έλεγχος ισχύει και στα δεδομένα του API. Στα ελληνικά η αναζήτηση βρίσκει το «Μέλι» με «ΜΕΛΙ» και το 1234.5 με «1.234,5» ή «1234,5».
+
+Στη μετονομασία ελέγξτε το `preservedBindings`. Π.χ. το `{ SalesCard: RevenueCard }` διατηρεί το αποθηκευμένο κλειδί SalesCard. Το edit διατηρεί τις δημόσιες εξαγωγές named και default. Μια ανεξάρτητη σελίδα αναφοράς στο navigation.ts μπορεί να διαβάζει πολλές υπάρχουσες ενότητες με sectionBySlug.
+
+Αν το dry run επιστρέψει `blocked: true`, διαβάστε το αρχείο, τη γραμμή και το κλειδί στο `risks`. Για δυναμικό κατάλογο καρτών δηλώστε ρητά τα σταθερά κλειδιά και δοκιμάστε ξανά πριν από την εγγραφή. Κάθε αρχείο preview χρειάζεται default export. Η αναζήτηση σελίδων και η αναζήτηση πίνακα δέχονται ελληνικές λέξεις και χωρίς τόνους.
+
+Για τις συγκρίσεις εικόνων δημιουργήστε νέα βάση με την doctor.5. Οι λεπτομέρειες βρίσκονται στο [QA](qa/README.md).
+
+### Τι αλλάζει στην doctor.5
+
+- Το rename σταματά αν το component φορτώνεται δυναμικά από σταθερή διαδρομή ή αν το namespace επανεξάγεται. Κρατήστε τα αποθηκευμένα ονόματα σε ρητό χάρτη και ελέγξτε την τιμή στην οθόνη μετά την αλλαγή.
+- Το edit ελέγχει και τους δημόσιους τύπους και τις βοηθητικές συναρτήσεις. Το sync ελέγχει τις εισαγωγές των previews πριν γράψει. Για PREVIEW_UNVERIFIED εκτελέστε και τον τοπικό έλεγχο TypeScript.
+- Ο Doctor αναγνωρίζει ελλείψεις σε βασικά modules που εξακολουθούν να χρησιμοποιούνται, ελέγχει τη σημασιολογική έκδοση και προειδοποιεί για εισαγωγές του admin-memory.json μέσα στο src.
+- Τα αρχικά SVG και ICO ακολουθούν το θέμα. Η αλλαγή θέματος διατηρεί τα προσαρμοσμένα αρχεία.
+
+Η έκδοση του plugin παραμένει 0.5.0. Για υφιστάμενο admin εκτελέστε πρώτα τον εξωτερικό Doctor. Η ενημέρωση του plugin δεν αντικαθιστά αυτόματα τα scripts του project.

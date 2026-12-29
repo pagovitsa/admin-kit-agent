@@ -1,5 +1,6 @@
 'use client'
 
+import { uiText } from '@/config/messages'
 import { PanelLeft } from 'lucide-react'
 
 import { IconButton } from '@/components/ui/button'
@@ -12,7 +13,7 @@ export function SidebarToggle({ controls }: { controls: string }) {
 
   return (
     <IconButton
-      aria-label="Toggle sidebar"
+      aria-label={uiText('Toggle sidebar')}
       aria-expanded={!collapsed}
       aria-controls={controls}
       size="sm"

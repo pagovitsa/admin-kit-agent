@@ -129,6 +129,10 @@ async function main() {
   }
 
   // Select every file first: a link or special file in the sources stops the run before anything is written.
+  const focused = process.argv[3] === '--brief'
+  if (process.argv.length > 3 && (!focused || process.argv.length !== 5)) throw new Refusal('Usage: scaffold.mjs <target> [--brief <json-file|->]')
+  const generator = focused ? await import('./_focused.mjs') : null
+  const brief = focused ? JSON.parse(readFileSync(process.argv[4] === '-' ? 0 : process.argv[4], 'utf8')) : null
   const template = collectFiles(join(root, 'template'))
   if (!template.includes('gitignore')) throw new Error(`the template has no gitignore file (${join(root, 'template', 'gitignore')})`)
   if (template.includes('.gitignore')) throw new Error('the template has both gitignore and .gitignore')
@@ -137,7 +141,7 @@ async function main() {
   // Skills travel with the project so it works without the plugin and in other agents:
   // Claude Code reads .claude/skills, Codex and other AGENTS.md tools read .agents/skills.
   const plan = [
-    ...template.map((file) => [join(root, 'template', file), file === 'gitignore' ? '.gitignore' : file]),
+    ...template.filter((file) => !generator || generator.focusedFile(file)).map((file) => [join(root, 'template', file), file === 'gitignore' ? '.gitignore' : file]),
     ...skills.map((file) => [join(root, 'skills', file), `.claude/skills/${file}`]),
     ...skills.map((file) => [join(root, 'skills', file), `.agents/skills/${file}`]),
     ...agents.map((file) => [join(root, 'agents', file), `.claude/agents/${file}`]),
@@ -158,6 +162,7 @@ async function main() {
     copyFile(from, join(project, to))
     if (++copied % 20 === 0) await pause()
   }
+  if (generator) generator.focus(project, root, brief)
   if (HOLD_MS > 0) {
     // Release the test barrier explicitly after a second writer has committed. Elapsed
     // wall time alone cannot establish ordering when the build host is saturated.
@@ -220,8 +225,10 @@ try {
 }
 
 console.log(`Admin Kit scaffolded into ${target}`)
-console.log('Next: cd into it, run "npm install", then "npm run check" and "npm run dev".')
-console.log(
+console.log('Next: cd into it, run "npm ci", then ' + (process.argv[3] === '--brief' ? '"npm run format", ' : '') + '"npm run check" and "npm run dev".')
+if (process.argv[3] === '--brief') {
+  console.log('Focused admin. Sample data is public. Authentication and persistent writes are not included.')
+} else console.log(
   'Note: the sign-in, sign-up and verification screens are UI demos. They do not authenticate anyone;\n' +
     'add real authentication and server-side permission checks before using real data.',
 )

@@ -17,6 +17,17 @@ for (const route of ROUTES) {
         await expect(page.locator('h1')).toHaveCount(1);
         await page.waitForLoadState('networkidle');
         expect(await scrollX(page)).toBe(0);
+        if (route === '/' && browserName === 'webkit') {
+          // Exercise interruption of an actual opening animation, even on the reduced-motion device.
+          await page.emulateMedia({ reducedMotion: 'no-preference' });
+          const banner = page.getByRole('banner');
+          await banner.getByRole('button', { name: 'Open main menu' }).click();
+          const menu = page.getByRole('dialog', { name: 'Main menu' });
+          await menu.getByRole('link', { name: 'Analytics', exact: true }).click();
+          await expect(page).toHaveURL(/\/analytics$/);
+          await banner.getByRole('button', { name: 'Search pages' }).click();
+          await expect(page.getByPlaceholder('Search pages…')).toBeVisible();
+        }
         if (security) {
           const sessions = page.getByRole('button', { name: /^Sign out of / });
           const count = await sessions.count();

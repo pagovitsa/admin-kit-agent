@@ -1,5 +1,6 @@
 'use client'
 
+import { uiText } from '@/config/messages'
 import { ChevronLeft, ChevronRight, Ellipsis } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 
@@ -90,7 +91,9 @@ function PageNumber({
 }: PageControlProps & { isCurrent: boolean }) {
   const variant = isCurrent ? 'secondary' : 'ghost'
   const className = cn('min-w-8 px-2 tabular-nums', isCurrent ? 'text-fg' : 'text-fg-muted')
-  const label = isCurrent ? `Page ${page}, current page` : `Go to page ${page}`
+  const label = isCurrent
+    ? `${uiText('Page')} ${page}, ${uiText('current page')}`
+    : `${uiText('Go to page')} ${page}`
 
   if (getHref) {
     return (
@@ -185,7 +188,7 @@ export function Pagination({
         <li>
           <PageStep
             page={currentPage - 1}
-            label="Go to previous page"
+            label={uiText('Go to previous page')}
             isDisabled={currentPage <= 1}
             getHref={getHref}
             onPageChange={onPageChange}
@@ -224,7 +227,7 @@ export function Pagination({
         <li>
           <PageStep
             page={currentPage + 1}
-            label="Go to next page"
+            label={uiText('Go to next page')}
             isDisabled={currentPage >= lastPage}
             getHref={getHref}
             onPageChange={onPageChange}

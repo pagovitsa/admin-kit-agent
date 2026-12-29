@@ -19,6 +19,8 @@ import {
 } from './format'
 import { fromMinorUnits, minorUnitDigits, roundHalfAwayFromZero, toMinorUnits } from './money'
 
+const greek = localeConfig.displayLocale === 'el-GR'
+
 describe('format defaults', () => {
   it('come from the locale config', () => {
     expect(DEFAULT_LOCALE).toBe(localeConfig.displayLocale)
@@ -27,11 +29,11 @@ describe('format defaults', () => {
   })
 
   it('format numbers, money and percentages', () => {
-    expect(formatNumber(12400)).toBe('12,400')
-    expect(formatNumber(12400, { compact: true })).toBe('12.4K')
-    expect(formatCurrency(1234.5)).toBe('$1,234.50')
+    expect(formatNumber(12400)).toBe(greek ? '12.400' : '12,400')
+    expect(formatNumber(12400, { compact: true })).toBe(greek ? '12,4\u00A0χιλ.' : '12.4K')
+    expect(formatCurrency(1234.5)).toBe(greek ? '1.234,50\u00A0$' : '$1,234.50')
     expect(formatCurrency(1234.5, { currency: 'EUR', locale: 'el-GR' })).toBe('1.234,50\u00A0€')
-    expect(formatPercent(0.125)).toBe('12.5%')
+    expect(formatPercent(0.125)).toBe(greek ? '12,5%' : '12.5%')
     expect(formatNumber(Number.NaN)).toBe(EMPTY_VALUE)
   })
 })
@@ -41,8 +43,8 @@ describe('dates and times', () => {
     expect(normalizeIntlSpaces('9:30\u202FAM')).toBe('9:30 AM')
     expect(normalizeIntlSpaces('9:30\u2009–\u200910:00')).toBe('9:30 – 10:00')
     const instant = '2026-03-14T09:30:00Z'
-    expect(formatTime(instant)).toBe('9:30 AM')
-    expect(formatDateTime(instant)).toBe('Mar 14, 2026, 9:30 AM')
+    expect(formatTime(instant)).toBe(greek ? '9:30 π.μ.' : '9:30 AM')
+    expect(formatDateTime(instant)).toBe(greek ? '14 Μαρ 2026, 9:30 π.μ.' : 'Mar 14, 2026, 9:30 AM')
     for (const text of [formatTime(instant), formatDateTime(instant, { timeStyle: 'long' })]) {
       expect(text).not.toMatch(/[\u202F\u2009]/)
     }
@@ -53,8 +55,12 @@ describe('dates and times', () => {
     expect(formatDate(lateEvening)).toBe(
       formatDate(lateEvening, { timeZone: localeConfig.timeZone }),
     )
-    expect(formatDate(lateEvening, { timeZone: 'UTC' })).toBe('Mar 14, 2026')
-    expect(formatDate(lateEvening, { timeZone: 'Europe/Athens' })).toBe('Mar 15, 2026')
+    expect(formatDate(lateEvening, { timeZone: 'UTC' })).toBe(
+      greek ? '14 Μαρ 2026' : 'Mar 14, 2026',
+    )
+    expect(formatDate(lateEvening, { timeZone: 'Europe/Athens' })).toBe(
+      greek ? '15 Μαρ 2026' : 'Mar 15, 2026',
+    )
     expect(formatDate('not a date')).toBe(EMPTY_VALUE)
   })
 

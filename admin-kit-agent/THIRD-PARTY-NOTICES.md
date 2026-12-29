@@ -2,7 +2,7 @@
 
 The original bcoders code is available under the [MIT License](LICENSE).
 The following materials retain their own attribution and terms. The application
-and browser QA have separate lockfiles. The inventory describes version 0.3.3.
+and browser QA have separate lockfiles. The inventory describes version 0.5.0.
 
 ## Skills and agents taken from other projects
 

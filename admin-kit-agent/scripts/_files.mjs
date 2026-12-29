@@ -142,7 +142,7 @@ export function collectFiles(root, { exclude = [] } = {}) {
 }
 
 // What a release archive may contain: these top-level entries of the package and nothing else.
-export const PACKAGE_DIRS = ['.claude-plugin', 'agents', 'bin', 'commands', 'hooks', 'qa', 'scripts', 'skills', 'template', 'tests']
+export const PACKAGE_DIRS = ['.claude-plugin', '.codex-plugin', 'agents', 'bin', 'commands', 'hooks', 'qa', 'scripts', 'skills', 'template', 'tests']
 export const PACKAGE_FILES = [
   'README.md',
   'CHANGELOG.md',

@@ -1,5 +1,66 @@
 # Changelog
 
+## 0.5.0 · doctor.5 — 2026-12-29
+
+### Project Doctor · doctor.5
+
+- Guard saved widget keys when a module is loaded with a literal dynamic import or passed through a namespace re-export. Both rename commands stop before writing and identify the source location.
+- Protect public types, interfaces and helper exports independently of the visible component registry. Keep normal edits to component bodies available.
+- Share preview checks between Doctor and sync. Report missing local imports, unavailable namespace members, type-only values and invalid default re-exports. Flag unresolved wildcard exports for a TypeScript check.
+- Report missing referenced starter modules in navigation, configuration, tables, data fetching, formatting and search. Check capabilities across formatting styles.
+- Apply the same semantic version check to kit discovery and local and external diagnostics.
+- Warn about imports of developer notes throughout application source, including configuration and shell modules.
+- Apply the theme to stock SVG and multi-size ICO icons during generation and theme changes. Preserve custom assets independently.
+
+**Upgrade guidance.** This checkout uses plugin version `0.5.0` and build `doctor.5`. Refresh the marketplace and the installed copy. Previously generated apps keep their scripts. Run the external Doctor on those apps, review the changes and migrate only the helpers you need. Preserve user components, assets and data.
+
+### Project Doctor · doctor.4
+
+- Stop unsafe namespace-based component renames before writing. Report the namespace, key and source location in the dry run. Keep static property references and explicit widget maps supported.
+- Distinguish locally declared types from components in preview imports. Diagnose missing runtime default exports in preview files.
+- Share Greek search normalization across tables and the page palette, including accents and final sigma.
+- Require a complete successful baseline and compare only its verified screenshot inventory. Ignore unrelated files in reused folders.
+- Wait for layout before capture and report measured pixel differences. Bound rounding noise by area and channel, with optional byte-strict comparison.
+
+### Project Doctor · doctor.3
+
+- Preserve object keys and aliases during component renames. Review TypeScript binding changes in the dry run.
+- Protect default and named exports independently during edits. Check preview imports, including aliases, in Doctor.
+- Allow custom aggregate reports to read multiple registered sections. Keep strict route checks on generated table pages.
+- Support optional text and number fields in focused briefs and API data. Localize Greek search labels, amounts and data errors. Match Greek text without requiring accents.
+- Start a fresh component QA report before validation. Pair report.json with run.json to identify early failures and interrupted runs. Keep screenshot capture from altering inline input styles during hydration.
+
+### Project Doctor · doctor.2
+
+- Unmount the mobile menu overlay on navigation so interrupted WebKit animations cannot block the next click.
+- Check static section bindings and rendered section markers. Keep diagnostics active when project mode or npm commands are missing.
+- Track generated previews across sync and report custom QA coverage separately. Support explicit required preview keys.
+- Recognize local export lists and aliases. Guard edits and preview TypeScript-checked renames before writing.
+- Validate stored decision keys and values consistently and allow targeted removal of malformed entries.
+- Add Greek shell, table, number and date localization for focused briefs. Format new component files with the installed Prettier and clarify the scaffold completion message.
+
+### Project Doctor · doctor.1
+
+- Add read-only project diagnostics, build identity and capability reporting for new and existing projects.
+- Serialize CLI writes, roll back failed page creation and check generated routes against configuration.
+- Require an exact custom component export for edits and named examples, including legacy acronym filenames.
+- Normalize search whitespace and reject malformed record rows with row and field feedback.
+- Separate built-in and custom preview identifiers and browser screenshot names. Regenerate visual baselines in a fresh directory.
+
+- Add 21 UI modules and an interactive gallery covering searchable selection, ranges, menus, questionnaires, messaging and document presentation.
+- Add named preview states, detect missing fixtures and compare images in Chromium, Firefox and WebKit. Include optional interaction tests for gallery controls.
+
+- Generate cards, metrics and actions with editable example fixtures.
+- Discover components, make scoped edits and preview examples in development.
+- Save project decisions and adjust typography, corner radius and density.
+- Test examples across screen sizes and themes with Playwright.
+
+## 0.4.0 — Development
+
+- Add Codex marketplace support and a shared admin-builder skill.
+- Scaffold only requested sections from a brief and keep the full kit available as a reference.
+- Inspect projects, add pages and components, configure branding and read from same-origin APIs.
+
 ## 0.3.3 — 2026-12-28
 
 - Render the last-active label for profile sessions on the server. WebKit now receives the same initial text as the HTML even when its date formatter uses “at” instead of a comma.

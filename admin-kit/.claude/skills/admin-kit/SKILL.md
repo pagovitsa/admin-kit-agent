@@ -91,3 +91,12 @@ Use `src/config/locale.ts` for language and numeric conventions. Keep raw edits 
 ## 5. Before you say it is done
 
 Run `npm run check` (typecheck, lint, formatting, unit tests and production build), then open the page in a browser at 375px and 1280px in both themes and try it with the keyboard. If you cannot run something, say exactly what was not verified.
+
+## 6. Additional UI patterns
+
+Use local equivalents for shadcn/ui-style requests. See src/components/examples/kit-showcase.tsx for working compositions. Check availability in older projects before importing.
+
+- Search and input. Combobox from combobox accepts a label and options with string ids and labels. Slider supports one number or a range. Give each thumb an accessible name. NativeSelect uses native option children. Toggle and ToggleGroup live in toggle. Questionnaire accepts single, multiple or text questions and onComplete.
+- Actions. ContextMenu provides a right-click action list and a visible trigger. Menubar is a toolbar of menus. NavigationMenu renders links. Drawer wraps the bottom Sheet and exposes DrawerTrigger, DrawerHeader, DrawerTitle, DrawerClose and DrawerBody. HoverCard is for noninteractive information, never essential actions.
+- Presentation. AspectRatio, Typography, Item, Attachment, CodeBlock, DirectionProvider (direction.tsx), Message, MessageScroller, Bubble, Marker and Trace. Use kebab-case file names in src/components/ui. Trace displays public application events.
+- Use the existing CommandPalette, OtpInput, EmptyState, AlertDialog, Menu, Sheet, Kbd and Sonner for their corresponding patterns. Do not install a second design system or overwrite local primitives.

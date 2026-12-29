@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 
 import { expect, test } from 'vitest'
 
@@ -27,8 +27,12 @@ test('browser theme colours and the SVG mark mirror the design tokens', () => {
   const colors = [...css.matchAll(/--canvas:\s*(#[\da-f]+)/gi)].map((match) => match[1])
   expect(colors).toHaveLength(2)
   expect(read('layout.tsx')).toContain("light: '" + colors[0] + "', dark: '" + colors[1] + "'")
+  const config = 'src/config/admin.json'
+  const theme = existsSync(config) ? JSON.parse(readFileSync(config, 'utf8')).theme : 'indigo'
+  const palette = css.split("[data-brand='" + theme + "']")[1]?.split('}')[0] ?? ''
+  if (theme !== 'indigo') expect(palette).toContain('--brand-500:')
   for (const name of ['brand-500', 'on-brand']) {
-    const color = css.match(new RegExp('--' + name + ':\\s*(#[\\da-f]+)', 'i'))?.[1]
+    const color = (palette + css).match(new RegExp('--' + name + ':\\s*(#[\\da-f]+)', 'i'))?.[1]
     expect(read('icon.svg')).toContain('fill="' + color + '"')
   }
 })

@@ -1,5 +1,6 @@
 'use client'
 
+import { uiText } from '@/config/messages'
 import type { ReactNode } from 'react'
 
 import { buttonVariants } from '@/components/ui/button'
@@ -34,7 +35,7 @@ export function ShellRoot({ children, className }: { children: ReactNode; classN
           'fixed top-3 left-3 z-50 -translate-y-[200%] focus-visible:translate-y-0',
         )}
       >
-        Skip to content
+        {uiText('Skip to content')}
       </a>
       {children}
     </div>

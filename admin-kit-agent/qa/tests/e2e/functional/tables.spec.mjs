@@ -29,6 +29,15 @@ test('data tables · sort, pagination, search and selection', async ({ browser }
   await expect(main.getByText('11–20 of 40')).toBeVisible();
   await expect(main.getByRole('button', { name: 'Page 2, current page' })).toBeVisible();
 
+  // Pasted whitespace must not hide an existing match or report an empty dataset.
+  const search = main.getByRole('searchbox', { name: 'Search customers' });
+  await search.fill('  Imani  ');
+  await expect(bodyRows(table)).toHaveCount(1);
+  await expect(table.getByText('Imani Okafor')).toBeVisible();
+  await search.fill('   ');
+  await expect(bodyRows(table)).toHaveCount(10);
+  await expect(main.getByText('1–10 of 40')).toBeVisible();
+
   // Search narrows to one row, which can be selected.
   await main.getByRole('searchbox', { name: 'Search customers' }).fill('Imani');
   await expect(bodyRows(table)).toHaveCount(1);
