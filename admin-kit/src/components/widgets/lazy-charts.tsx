@@ -9,7 +9,7 @@ export const LazyAreaChart = dynamic(
   () => import('./charts').then((module) => module.SeriesAreaChart),
   {
     ssr: false,
-    loading: PlotSkeleton,
+    loading: () => <PlotSkeleton />,
   },
 )
 
@@ -18,7 +18,7 @@ export const LazyBarChart = dynamic(
   () => import('./charts').then((module) => module.SeriesBarChart),
   {
     ssr: false,
-    loading: PlotSkeleton,
+    loading: () => <PlotSkeleton />,
   },
 )
 

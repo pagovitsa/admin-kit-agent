@@ -3,7 +3,7 @@
 // persistence, visible focus on Tab, reduced motion.
 import { test, expect } from '@playwright/test';
 import { DESKTOP, MOBILE } from '../../../lib/config.mjs';
-import { load, open, themeState } from '../../../lib/browser.mjs';
+import { load, open, settleAnimations, themeState } from '../../../lib/browser.mjs';
 import { focusStop } from '../../../../skills/senior-frontend/scripts/page-audit.mjs';
 
 test('shell · a collapsed sidebar stays collapsed after reload, with no expanded frame', async ({ browser }) => {
@@ -16,7 +16,11 @@ test('shell · a collapsed sidebar stays collapsed after reload, with no expande
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect.poll(async () => (await sidebar.boundingBox()).width).toBeLessThan(wide / 2);
+  // Crossing half width can happen midway through the collapse transition.
+  // Compare every post-reload frame with the final width, not an intermediate one.
+  await settleAnimations(page);
   const narrow = (await sidebar.boundingBox()).width;
+  expect(narrow).toBeLessThan(wide / 2);
 
   // Record the sidebar on every animation frame of the next load, from the very first one.
   await context.addInitScript(() => {

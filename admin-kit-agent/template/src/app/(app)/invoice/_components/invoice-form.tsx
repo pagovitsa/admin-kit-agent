@@ -247,11 +247,12 @@ function KindDetailsSection({ template, draft, onChange }: SectionProps) {
 }
 
 /** Left column of the builder: one card per part of the invoice. Every change updates the preview. */
-export function InvoiceForm(props: SectionProps) {
+export function InvoiceForm({ ready, ...props }: SectionProps & { ready: boolean }) {
   const { template, draft, onChange } = props
 
   return (
     <form
+      inert={!ready}
       aria-label={`${template.name} form`}
       onSubmit={(event) => event.preventDefault()}
       className="min-w-0 space-y-5"

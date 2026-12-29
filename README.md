@@ -9,17 +9,21 @@
 Build a Next.js admin interface with a working dashboard, reusable components and a Codex and Claude Code plugin that understands the project.
 
 [![Version](https://img.shields.io/badge/version-0.5.0-5145CD)](admin-kit-agent/CHANGELOG.md)
-[![Project Doctor](https://img.shields.io/badge/Project_Doctor-doctor.5-087567)](admin-kit-agent/CHANGELOG.md)
+[![Project Doctor](https://img.shields.io/badge/Project_Doctor-doctor.6-087567)](admin-kit-agent/CHANGELOG.md)
 [![MIT](https://img.shields.io/badge/license-MIT-15803D)](LICENSE)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-151515)
 ![React 19](https://img.shields.io/badge/React-19-0369A1)
 ![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-0E7490)
 
-[Quick start](#quick-start) · [Gallery](#gallery) · [Claude Code and Codex](#claude-code-and-codex) · [Verify doctor.5](docs/doctor-5.md) · [Οδηγίες στα ελληνικά](admin-kit-agent/README.md)
+[Quick start](#quick-start) · [Gallery](#gallery) · [Claude Code and Codex](#claude-code-and-codex) · [Verify doctor.6](docs/doctor-6.md) · [Οδηγίες στα ελληνικά](admin-kit-agent/README.md)
 
 </div>
 
-## What changed in doctor.5
+## What changed in doctor.6
+
+[Upgrade from an earlier build](docs/doctor-6.md#upgrade-an-existing-marketplace) · [Release checks](.github/workflows/release-checks.yml)
+
+The edit command checks public symbols with the project's installed TypeScript compiler before writing. Preview checks now distinguish namespace-qualified types from JSX, and Project Doctor identifies missing locale modules, providers and stock icons. A wrapped path such as `import('./sales-card' as const)` receives the same rename protection as a plain string.
 
 A dashboard can store a widget under a key such as `SalesCard`. Before renaming the component, run the dry run in the generated app. For a dynamic module lookup, the CLI stops and reports the source location. Move the lookup to a named import and an explicit map, then repeat the dry run. Verify that the saved key still renders the original metric.
 
@@ -170,11 +174,11 @@ See the [browser test guide](admin-kit-agent/qa/README.md) for the Playwright se
 
 Use `npm run --silent doctor` in a new focused app. For older apps, the full gallery or missing local scripts, run `node admin-kit-agent/scripts/doctor.mjs /path/to/project` from this repository. The external command reads project files without executing the project's scripts. It reports version, build, detected features, errors and warnings in JSON. Exit 1 means at least one error. Warnings alone return 0.
 
-Build `doctor.5` checks missing and orphaned generated pages, memory shape, custom exports and preview consistency. Full gallery projects get basic package, overview and dependency checks. Use `npm run admin -- inspect` for current project details and `npm run check` for the full build. The doctor is read-only. Check source history before restoring a page. For a stale generated index, review the examples, run `npm run admin -- sync`, then repeat the diagnosis.
+Build `doctor.6` checks missing and orphaned generated pages, memory shape, custom exports and preview consistency. Full gallery projects get basic package, overview and dependency checks. Use `npm run admin -- inspect` for current project details and `npm run check` for the full build. The doctor is read-only. Check source history before restoring a page. For a stale generated index, review the examples, run `npm run admin -- sync`, then repeat the diagnosis.
 
 Project CLI writes are serialized with a local .admin-kit.lock file. A blocked writer times out after 15 seconds. If the process was killed, verify the recorded PID and confirm that no writer is active before removing a leftover lock. Direct file edits outside the CLI are independent. Refresh old visual baselines in a new directory because internal gallery and non-Chromium filenames now have reserved prefixes. Existing projects keep their own scripts until upgraded.
 
-### Focused projects in doctor.5
+### Focused projects in doctor.6
 
 A namespace used as a dynamic widget map blocks automatic renaming. Read the file, line and key in the dry run and use an explicit stable key for each widget. Doctor checks each preview for a default export and accepts local TypeScript props imports. The page palette and table search both recognize Greek text without accents.
 

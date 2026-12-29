@@ -4,6 +4,45 @@ import { DESKTOP, MOBILE } from '../../lib/config.mjs';
 import { open, scrollX } from '../../lib/browser.mjs';
 import { REDIRECTS, ROUTES } from '../../lib/routes.mjs';
 
+test('invoice · wait for the editor before accepting input on a slow first load', async ({ browser }) => {
+  const { context, page, log } = await open(browser, MOBILE);
+  let release;
+  const scripts = new Promise((resolve) => { release = resolve; });
+  try {
+    await page.route('**/*.js*', async (route) => {
+      if (route.request().resourceType() === 'script') await scripts;
+      await route.continue();
+    });
+    const editor = page.locator('[data-invoice-editor] form');
+    const print = page.getByRole('button', { name: /Print/ });
+    const reset = page.getByRole('button', { name: 'Reset', exact: true });
+    try {
+      await page.goto('/invoice/business', { waitUntil: 'commit' });
+      await expect(editor).toHaveAttribute('inert', '');
+      await expect(print).toBeDisabled();
+      await expect(reset).toBeDisabled();
+      const input = editor.locator('input').first();
+      await input.evaluate((field) => field.focus());
+      await expect(input).not.toBeFocused();
+    } finally {
+      release();
+    }
+    await expect(print).toBeEnabled();
+    await expect(reset).toBeEnabled();
+    await expect(editor).not.toHaveAttribute('inert');
+    const price = page.getByRole('textbox', { name: 'Unit price' }).first();
+    await price.fill('USD');
+    await price.press('Tab');
+    await expect(price).toHaveValue('USD');
+    await expect(price).toHaveAttribute('aria-invalid', 'true');
+    await expect(print).toBeDisabled();
+    expect(log.hydrationErrors).toEqual([]);
+    expect(log.pageErrors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
 for (const route of ROUTES) {
   const security = route === '/profile/security';
   for (const variant of security ? ['mobile', 'desktop'] : ['default']) {
@@ -39,6 +78,7 @@ for (const route of ROUTES) {
         if (route === '/invoice/payment' || route === '/invoice/business') {
           const price = page.getByRole('textbox', { name: 'Unit price' }).first();
           const print = page.getByRole('button', { name: /Print/ });
+          await expect(print).toBeEnabled();
           for (const value of ['USD', '12\u200e50', '12,50', '0']) {
             await price.fill(value);
             await price.press('Tab');
@@ -46,6 +86,8 @@ for (const route of ROUTES) {
               await expect(print).toBeEnabled();
               await expect(price).toHaveValue(value === '0' ? '$0.00' : '$12.50');
             } else {
+              await expect(price).toHaveValue(value);
+              await expect(price).toHaveAttribute('aria-invalid', 'true');
               await expect(print).toBeDisabled();
             }
           }

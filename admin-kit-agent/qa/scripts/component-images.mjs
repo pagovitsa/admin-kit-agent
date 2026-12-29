@@ -42,7 +42,7 @@ export function readBaseline(dir) {
     assert(images.size === run.imageCount, 'incomplete screenshot inventory')
     return images
   } catch (error) {
-    throw Error('Invalid baseline. Capture a fresh doctor.5 baseline. ' + error.message)
+    throw Error('Invalid baseline. Capture a fresh doctor.6 baseline. ' + error.message)
   }
 }
 

@@ -177,7 +177,7 @@ function runPlaywrightSuite(name, suite) {
   out.playwrightErrors = (report.errors ?? []).map((e) => strip(e.message).slice(0, 500));
   if (name === 'engines') {
     for (const engine of ['webkit', 'firefox']) {
-      const expected = ROUTES.length + 1; // second viewport on profile/security
+      const expected = ROUTES.length + 2; // second security viewport and delayed invoice hydration
       const count = out.tests.filter((t) => t.project === engine).length;
       if (count !== expected) out.playwrightErrors.push(`${engine}: expected ${expected} tests, got ${count}`);
     }
@@ -239,11 +239,15 @@ for (const name of selected) {
   const suite = SUITES[name];
   const result = suite.kind === 'node' ? runNodeSuite(name, suite) : runPlaywrightSuite(name, suite);
   writeFileSync(path.join(RESULTS_DIR, `${name}.json`), JSON.stringify(result, null, 2));
+  for (const error of result.playwrightErrors ?? []) console.error(`${name}: ${error}`);
   results.push(result);
 }
 stopServer();
 
 const matrix = selected.includes('routes') ? routesMatrix() : null;
+if (selected.includes('routes') && !matrix?.complete) {
+  console.error(`Incomplete route matrix: ${matrix?.loads ?? 0} records for ${ROUTES.length * CONDITIONS.length} required combinations.`);
+}
 const totals = { total: 0, passed: 0, failed: 0, skipped: 0, flaky: 0 };
 for (const r of results) for (const k of Object.keys(totals)) totals[k] += r[k];
 // A test counts as passed only if it ran and passed. Skipped and flaky tests are
