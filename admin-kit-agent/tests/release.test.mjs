@@ -336,7 +336,8 @@ const realZip = spawnSync('sh', ['-c', 'command -v zip'], { encoding: 'utf8' }).
 test('release: when zip fails, the earlier archive stays and nothing is left behind', () => {
   const fx = fixture()
   const untouched = existingArchive(fx)
-  const result = release(fx, [], fakeZip(fx, '[ "$1" = "-v" ] && exit 0\necho "disk full" >&2\nexit 12'))
+  // Read the file list before exiting so a closed stdin cannot mask status 12 with EPIPE.
+  const result = release(fx, [], fakeZip(fx, '[ "$1" = "-v" ] && exit 0\ncat > /dev/null\necho "disk full" >&2\nexit 12'))
   assert.equal(result.status, 1)
   assert.match(result.stderr, /Release refused: zip failed \(exit status 12\): disk full/)
   untouched()
